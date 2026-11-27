@@ -50,7 +50,7 @@ with tab_results:
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Fill rate (statistical)", f"{stat.fill_rate:.1%}",
                   f"{(stat.fill_rate - dos.fill_rate)*100:+.1f} pp vs spreadsheet")
-        c2.metric("Avg inventory $ at cost", f"${stat.avg_inventory_dollars_cost:.2f}",
+        c2.metric("Avg inventory $ per SKU (at cost)", f"${stat.avg_inventory_dollars_cost:.2f}",
                   f"{inv_cut:.1%} vs spreadsheet", delta_color="inverse")
         c3.metric("Fill rate (spreadsheet)", f"{dos.fill_rate:.1%}")
         if plan is not None:
@@ -66,6 +66,7 @@ with tab_results:
             "stockout_sku_weeks", "overstock_sku_weeks",
         ]]
         st.dataframe(show, hide_index=True, width="stretch")
+        st.caption("avg_inventory_* columns are averages per SKU per week (not store totals); multiply by 150 SKUs for a store-level figure. Dollars are at cost = 70% of shelf price (an assumption).")
 
     if metrics is not None:
         st.subheader("Forecast error vs the 4-week moving average")

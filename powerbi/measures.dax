@@ -1,0 +1,170 @@
+// =====================================================================================
+// measures.dax - every DAX measure for the report, ready to paste into Power BI Desktop.
+//
+// HOW TO USE: Modeling > New measure, then paste ONE measure at a time (everything from the
+// measure name to the end of its formula). Put them all in one table so they are easy to find:
+// Home > Enter data > create an empty table called  _Measures  (then delete its blank column
+// after the first measure exists), and pick _Measures as the "Home table" for each measure.
+//
+// Table / column names assume you loaded the CSVs from powerbi/data/ with the same names
+// (dim_sku, dim_abc, dim_calendar, dim_policy, dim_method, fact_forecast, fact_sim_weekly,
+// fact_replenishment_plan, fact_sensitivity). Relationships are listed in BUILD_GUIDE.md.
+//
+// STATUS: these measures were written without access to Power BI Desktop, so they have NOT been
+// executed in Power BI. Their logic is checked by powerbi/expected_values.csv, which holds the same
+// KPIs computed independently in pandas. Do the "check your numbers" step in the guide first.
+//
+// POLICY KEYS:  "days_of_supply" = spreadsheet rule (order up to 3 weeks of 4-week-average demand)
+//               "statistical"    = forecast + safety stock policy
+// =====================================================================================
+
+
+// ---------- SECTION 1: simulation KPIs (fact_sim_weekly; one row per SKU x week x policy) ----------
+
+Demand Units = SUM ( fact_sim_weekly[demand] )
+
+Sales Units = SUM ( fact_sim_weekly[sales] )
+
+Lost Sales Units = SUM ( fact_sim_weekly[lost_sales] )
+
+// Fill rate = share of demand that was actually served from stock.
+Fill Rate = DIVIDE ( [Sales Units], [Demand Units] )
+
+SKU-Weeks = COUNTROWS ( fact_sim_weekly )
+
+// Average end-of-week inventory value at cost, PER SKU (an average over SKU-weeks).
+// This is NOT a store total: multiply by the number of SKUs, or use [Inventory $ Total] below.
+Inventory $ per SKU = DIVIDE ( SUM ( fact_sim_weekly[inventory_dollars_cost] ), [SKU-Weeks] )
+
+Weeks In Scope = DISTINCTCOUNT ( fact_sim_weekly[wm_yr_wk] )
+
+// Average store-level inventory value at cost in a typical week = sum over SKUs of their average.
+Inventory $ Total = DIVIDE ( SUM ( fact_sim_weekly[inventory_dollars_cost] ), [Weeks In Scope] )
+
+// A stockout SKU-week = a SKU-week in which some demand was lost (stockout column is 1/0).
+Stockout SKU-Weeks = SUM ( fact_sim_weekly[stockout] )
+
+Overstock SKU-Weeks = SUM ( fact_sim_weekly[overstock] )
+
+
+// ---------- SECTION 2: side-by-side policy comparison (ignore any policy slicer on purpose) ----------
+
+Fill Rate (Spreadsheet) =
+CALCULATE ( [Fill Rate], dim_policy[policy] = "days_of_supply" )
+
+Fill Rate (Statistical) =
+CALCULATE ( [Fill Rate], dim_policy[policy] = "statistical" )
+
+// Percentage POINTS, e.g. 1.5 means 95.4% -> 96.9%.
+Fill Rate Gain (pts) =
+( [Fill Rate (Statistical)] - [Fill Rate (Spreadsheet)] ) * 100
+
+Inventory $ per SKU (Spreadsheet) =
+CALCULATE ( [Inventory $ per SKU], dim_policy[policy] = "days_of_supply" )
+
+Inventory $ per SKU (Statistical) =
+CALCULATE ( [Inventory $ per SKU], dim_policy[policy] = "statistical" )
+
+// Negative = the statistical policy holds less inventory value.
+Inventory $ Change % =
+DIVIDE ( [Inventory $ per SKU (Statistical)] - [Inventory $ per SKU (Spreadsheet)],
+         [Inventory $ per SKU (Spreadsheet)] )
+
+Inventory $ Total (Spreadsheet) =
+CALCULATE ( [Inventory $ Total], dim_policy[policy] = "days_of_supply" )
+
+Inventory $ Total (Statistical) =
+CALCULATE ( [Inventory $ Total], dim_policy[policy] = "statistical" )
+
+Stockout SKU-Weeks (Spreadsheet) =
+CALCULATE ( [Stockout SKU-Weeks], dim_policy[policy] = "days_of_supply" )
+
+Stockout SKU-Weeks (Statistical) =
+CALCULATE ( [Stockout SKU-Weeks], dim_policy[policy] = "statistical" )
+
+Stockout SKU-Weeks Avoided =
+[Stockout SKU-Weeks (Spreadsheet)] - [Stockout SKU-Weeks (Statistical)]
+
+Overstock SKU-Weeks (Spreadsheet) =
+CALCULATE ( [Overstock SKU-Weeks], dim_policy[policy] = "days_of_supply" )
+
+Overstock SKU-Weeks (Statistical) =
+CALCULATE ( [Overstock SKU-Weeks], dim_policy[policy] = "statistical" )
+
+
+// ---------- SECTION 3: forecast accuracy (fact_forecast; one row per SKU x week x method) ----------
+// IMPORTANT: fact_forecast holds 6 methods. A WAPE with no method selected would blend all six,
+// so use [WAPE (selected method)] on cards, and put dim_method on an axis or slicer.
+
+Actual Units = SUM ( fact_forecast[actual] )
+
+Absolute Error Units = SUM ( fact_forecast[abs_error] )
+
+// WAPE = total absolute error / total actual units (lower is better).
+WAPE = DIVIDE ( [Absolute Error Units], [Actual Units] )
+
+WAPE (selected method) =
+IF ( HASONEVALUE ( dim_method[method] ), [WAPE], BLANK () )
+
+// Bias = (forecast - actual) / actual in total. Positive = over-forecast.
+Forecast Bias =
+DIVIDE ( SUM ( fact_forecast[error] ), [Actual Units] )
+
+// MAE = average absolute error in units per SKU-week.
+MAE (units per SKU-week) =
+DIVIDE ( [Absolute Error Units], COUNTROWS ( fact_forecast ) )
+
+WAPE (4-week average baseline) =
+CALCULATE ( [WAPE], dim_method[method] = "ma_4" )
+
+WAPE (LightGBM only) =
+CALCULATE ( [WAPE], dim_method[method] = "lgbm" )
+
+WAPE (Operational hybrid) =
+CALCULATE ( [WAPE], dim_method[method] = "hybrid" )
+
+// Percentage POINTS the hybrid improves on the baseline (positive = better).
+WAPE Improvement vs Baseline (pts) =
+( [WAPE (4-week average baseline)] - [WAPE (Operational hybrid)] ) * 100
+
+
+// ---------- SECTION 4: replenishment plan (fact_replenishment_plan; one row per SKU, plan week) ----------
+
+Plan SKUs = COUNTROWS ( fact_replenishment_plan )
+
+Auto-Approve SKUs =
+CALCULATE ( COUNTROWS ( fact_replenishment_plan ), fact_replenishment_plan[auto_approve] = 1 )
+
+Needs Review SKUs =
+CALCULATE ( COUNTROWS ( fact_replenishment_plan ), fact_replenishment_plan[auto_approve] = 0 )
+
+// Rule-based share (no stockout-risk or overstock flag). NOT a measured planner approval rate.
+Auto-Approve Share = DIVIDE ( [Auto-Approve SKUs], [Plan SKUs] )
+
+Stockout-Risk SKUs = SUM ( fact_replenishment_plan[stockout_risk] )
+
+Overstock-Flag SKUs = SUM ( fact_replenishment_plan[overstock_flag] )
+
+Recommended Order Units = SUM ( fact_replenishment_plan[order_qty] )
+
+// Order value at the cost proxy (70% of shelf price).
+Recommended Order Cost = SUM ( fact_replenishment_plan[order_cost] )
+
+
+// ---------- SECTION 5: what-if grid (fact_sensitivity; one row per policy x lead time x service level) ----------
+// The grid is precomputed by src/simulate.py, so only lead time 1/2/3 weeks and service level 90/95/98% exist.
+// Each chart cell (lead time x series) is exactly one row, so AVERAGE returns that row's value.
+// Any other what-if (e.g. 4-week lead time): use the Streamlit copilot, which re-runs the simulation live.
+
+Scenario Fill Rate =
+DIVIDE ( SUM ( fact_sensitivity[sales_units] ), SUM ( fact_sensitivity[demand_units] ) )
+
+Scenario Inventory $ per SKU =
+AVERAGE ( fact_sensitivity[avg_inventory_dollars_cost_per_sku] )
+
+Scenario Inventory $ Total =
+AVERAGE ( fact_sensitivity[avg_inventory_dollars_cost_store_total] )
+
+Scenario Stockout SKU-Weeks = SUM ( fact_sensitivity[stockout_sku_weeks] )
+
+Scenario Lost Sales Units = SUM ( fact_sensitivity[lost_sales_units] )

@@ -1,0 +1,35 @@
+dax_measure,filter,expected_value,how_computed
+Fill Rate,dim_policy[policy] = days_of_supply,0.953666,SUM(sales) / SUM(demand)
+Inventory $ per SKU,dim_policy[policy] = days_of_supply,34.87238,average end-of-week inventory $ at cost over SKU-weeks
+Inventory $ Total,dim_policy[policy] = days_of_supply,5230.857019,SUM(inventory $) / number of weeks
+Stockout SKU-Weeks,dim_policy[policy] = days_of_supply,439.0,SKU-weeks with lost sales
+Lost Sales Units,dim_policy[policy] = days_of_supply,2670.75,SUM(lost_sales)
+Overstock SKU-Weeks,dim_policy[policy] = days_of_supply,245.0,SKU-weeks with weeks of cover above the overstock threshold
+Fill Rate,dim_policy[policy] = statistical,0.968855,SUM(sales) / SUM(demand)
+Inventory $ per SKU,dim_policy[policy] = statistical,31.788594,average end-of-week inventory $ at cost over SKU-weeks
+Inventory $ Total,dim_policy[policy] = statistical,4768.289051,SUM(inventory $) / number of weeks
+Stockout SKU-Weeks,dim_policy[policy] = statistical,288.0,SKU-weeks with lost sales
+Lost Sales Units,dim_policy[policy] = statistical,1795.214402,SUM(lost_sales)
+Overstock SKU-Weeks,dim_policy[policy] = statistical,458.0,SKU-weeks with weeks of cover above the overstock threshold
+WAPE,dim_method[method] = hybrid,0.330073,SUM(abs_error) / SUM(actual)
+Forecast Bias,dim_method[method] = hybrid,-0.006597,SUM(forecast - actual) / SUM(actual)
+MAE (units per SKU-week),dim_method[method] = hybrid,4.878394,mean of abs_error
+WAPE,dim_method[method] = lgbm,0.334944,SUM(abs_error) / SUM(actual)
+Forecast Bias,dim_method[method] = lgbm,0.007047,SUM(forecast - actual) / SUM(actual)
+MAE (units per SKU-week),dim_method[method] = lgbm,4.95039,mean of abs_error
+WAPE,dim_method[method] = ma_13,0.4119,SUM(abs_error) / SUM(actual)
+Forecast Bias,dim_method[method] = ma_13,-0.011552,SUM(forecast - actual) / SUM(actual)
+MAE (units per SKU-week),dim_method[method] = ma_13,6.087771,mean of abs_error
+WAPE,dim_method[method] = ma_4,0.352635,SUM(abs_error) / SUM(actual)
+Forecast Bias,dim_method[method] = ma_4,-0.009251,SUM(forecast - actual) / SUM(actual)
+MAE (units per SKU-week),dim_method[method] = ma_4,5.211859,mean of abs_error
+WAPE,dim_method[method] = naive_last_week,0.372998,SUM(abs_error) / SUM(actual)
+Forecast Bias,dim_method[method] = naive_last_week,-0.004476,SUM(forecast - actual) / SUM(actual)
+MAE (units per SKU-week),dim_method[method] = naive_last_week,5.512821,mean of abs_error
+WAPE,dim_method[method] = seasonal_naive_52,0.6452,SUM(abs_error) / SUM(actual)
+Forecast Bias,dim_method[method] = seasonal_naive_52,0.017314,SUM(forecast - actual) / SUM(actual)
+MAE (units per SKU-week),dim_method[method] = seasonal_naive_52,9.535897,mean of abs_error
+Auto-Approve Share,(none),0.573333,auto-approve SKUs / SKUs
+Auto-Approve SKUs,(none),86.0,count
+Stockout-Risk SKUs,(none),51.0,count
+Recommended Order Cost,(none),3485.186882,"SUM(order_qty x unit_cost), cost proxy"

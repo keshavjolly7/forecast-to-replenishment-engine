@@ -1,17 +1,44 @@
 # Forecast-to-Replenishment Engine with planner copilot
 
-> **Status: forecast + inventory policy built (26 Nov 2026).** Numbers below come from code in this repo, never typed by hand. Lesson 1 is a draft only; teaching notes come later.
+**The problem every retailer and distributor has:** order too little and shelves run empty (lost sales); order too much and cash sits in stock that may not sell. A common spreadsheet shortcut, "order up to N weeks of supply", treats every item the same and ignores both demand uncertainty and supplier lead time.
 
-**One-line pitch:** a replenishment engine that turns a demand forecast into *what to order, how much, and why*, compares the policy with a days-of-supply spreadsheet, flags stockout and overstock risk, and uses an AI copilot only to explain tool results and draft the PO.
+**What this project does:** turns a demand forecast into *what to order, how much, and why*, tests that policy against the spreadsheet rule on real held-out data, flags items at risk, and lets a planner ask questions of the results through a copilot that is only allowed to quote numbers the math produced.
 
-**Principle: math decides, AI explains.** Forecasts, safety stock, reorder points and simulation are computed by code. The copilot calls tools (`get_forecast`, `explain_order`, `run_simulation`) and never does the math itself. This matches how Lyric, Kinaxis and Blue Yonder describe their own products.
+**Principle: math decides, AI explains.** Forecasts, safety stock, reorder points and the simulation are computed by code. The copilot calls those tools and never does the math itself; a check rejects any number the tools did not return.
 
-This is the flagship of four connected projects (a small Decision Mesh). This repo already defines the files Project 2 (freight planner) and Project 4 (exceptions agent) will read: see `docs/shared-data-model.md`. Projects 2-4 are not in the Nov 27-29 sprint.
+## Headline result (public Walmart M5 data, 150 food items, one store, 26 held-out weeks)
+| | Spreadsheet (3 weeks of supply) | Statistical policy |
+|---|---:|---:|
+| Fill rate | 95.4% | **96.9%** |
+| Avg inventory $ **per SKU** (at cost) | $34.87 | **$31.79** |
+| Stockout SKU-weeks (of 3,900) | 439 | **288** |
+| Overstock SKU-weeks | **245** | 458 |
 
-## Why this project
-Planners often forecast in one file and turn it into orders in another; fast movers run out while slow movers pile up. I ran replenishment for a distribution business (Jolly Enterprises, Delhi) using Excel and VBA. This project rebuilds that workflow on public Walmart data so the method, code and results are open to inspect. (It does not claim any result from my earlier employers; those are on my resume.) It is the same forecast-to-supply hand-off e.l.f. Beauty automated on Lyric.
+Forecast error (WAPE): 4-week average 35.3%, LightGBM 33.5%, operational hybrid **33.0%**. If supplier lead time rises to 3 weeks the spreadsheet rule's fill rate falls to 69.7% while the statistical policy holds 95.8%, by holding more stock. The gain is modest, the overstock trade-off is real, and costs and lead times are assumptions: read **Limitations** below and `docs/case-study.md` before quoting any of this.
 
-**Target user:** a store or DC replenishment planner whose job is "tell me what to order, how much, and why."
+Inventory dollars are an average **per SKU**; multiply by 150 SKUs for the store total ($4,768.29 vs $5,230.86).
+
+## Start here
+| I want to... | Open |
+|---|---|
+| See the story on one page | `docs/case-study.md` |
+| Know what was built and why | `docs/prd.md` |
+| Run the app / record the demo | `streamlit run app.py`, `docs/demo-script.md` |
+| Build the Power BI report | `powerbi/BUILD_GUIDE.md` (the `.pbix` is not included; see below) |
+| See the assumptions | `docs/assumptions.md`, `src/config.py` |
+| See copilot example answers | `docs/copilot-examples.md` |
+
+## Run it on Windows (PowerShell)
+Install Python 3.11 or 3.12 from python.org (tick "Add python.exe to PATH"). From the project folder:
+```
+py -m venv .venv
+.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+pip install -r requirements.txt
+streamlit run app.py                  # opens the app in your browser
+python tests/test_copilot.py          # copilot tests, no key needed
+python tests/test_powerbi_export.py   # Power BI star-schema checks
+```
+The processed tables and results are committed, so the app and tests run without downloading anything. To rebuild everything from the raw data (about 325 MB download, a few minutes of model training), see **How to rebuild from raw data** below. Mac/Linux: use `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 ## Data
 * **M5 Forecasting (Walmart)**, daily unit sales + weekly prices + calendar, Jan 2011 - Jun 2016. Original: https://www.kaggle.com/competitions/m5-forecasting-accuracy ; downloaded from public mirror https://huggingface.co/datasets/kashif/M5 (no login). Details and licence note: `data/README.md`.
@@ -72,8 +99,6 @@ If lead time is 2 or 3 weeks and the spreadsheet rule still targets 3 weeks of c
 ### Auto-approve share (`outputs/tables/replenishment_plan.csv`)
 On the last holdout week, under the rule “auto-approve if there is no stockout-risk or overstock flag,” **86 of 150 SKUs (57.3%)** are auto-approve candidates and 64 need review. This is a **rule-based share**, not a measured rate of planner approvals.
 
-The planner copilot is described in the **Planner copilot** section below.
-
 Result statement (from this run):
 > On 26 weeks of held-out Walmart data (150 food items, one store), a forecast-based policy with 95% safety stock kept fill rate at 96.9% while cutting average inventory value (at a 70% cost-to-price assumption) by 8.8% versus a 3-week days-of-supply spreadsheet rule, which filled 95.4%.
 
@@ -107,50 +132,64 @@ To keep it across sessions, either use `setx COPILOT_API_KEY "..."` (then open a
 
 **Tests (`tests/test_copilot.py`, run `python tests/test_copilot.py`).** 21 planner questions run in no-key mode must call the expected tool(s), pass the grounding check, and match a fact recomputed directly from the CSV tables. Further tests check that the grounding checker catches invented numbers, and that the LLM tool-calling loop (OpenAI-style and Anthropic-style) works against a local mock server, including repair, fallback and key handling. The mock tests exercise our code, not a real model; a live-LLM test runs only if a key is set. Latest results: `outputs/tables/copilot_test_results.csv`; real example answers: `docs/copilot-examples.md`.
 
-## Project structure
-```
-data/raw/               original M5 files (git-ignored; run src/download_data.py)
-data/processed/         tidy tables built by the scripts (small, committed)
-src/                    readable, commented Python
-src/copilot/            planner copilot: tools, grounding check, optional LLM layer
-tests/                  copilot tests (python tests/test_copilot.py)
-app.py                  Streamlit demo (wired on Day 2-3)
-notebooks/              optional exploration
-outputs/tables/         metrics and result tables (also feed Power BI)
-outputs/figures/        charts
-outputs/interfaces/     files for Projects 2 and 4 (populated Day 2)
-powerbi/                Power BI file + screenshots (Day 3)
-docs/                   3-day plan, assumptions, shared data model, case study, demo script, PRD
-```
 
-## How to run
+## How to rebuild from raw data
+Run from the project root with the virtual environment active:
 ```
-python -m venv .venv
-.venv\Scripts\Activate.ps1            # Windows PowerShell   (Mac/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
 python src/download_data.py           # ~325 MB, once
 python src/check_setup.py             # confirms everything loads
-python src/prepare_data.py            # build 150-SKU weekly tables
+python src/prepare_data.py            # build the 150-SKU weekly tables
 python src/profile_data.py            # data profile
 python src/baseline.py                # baseline forecasts + metrics
-python src/export_csv.py              # CSVs for Excel / Power BI
+python src/export_csv.py              # CSV copies of the processed tables
 python src/features.py                # lag / price / calendar features
 python src/train_lgbm.py              # rolling LightGBM + hybrid rule (a few minutes)
 python src/simulate.py                # safety stock, orders, 26-week simulation, sensitivity
 python src/export_interfaces.py       # files for later freight / exceptions projects
-streamlit run app.py                  # local demo: Results tab + Copilot tab
-python tests/test_copilot.py          # copilot tests (no key needed)
+python src/powerbi_export.py          # star-schema CSVs + expected values for Power BI
+python src/key_visuals.py             # four preview charts in outputs/figures/
+python src/copilot_demo.py            # refreshes docs/copilot-examples.md and sample PO files
 ```
-Run all commands from the project root.
 
-## Roadmap
-Forecasting and the inventory simulation are in place. The planner copilot and a Streamlit app are built. Still to build: the Power BI view and the case study. The 3-day deadline was dropped; see `docs/3-day-plan.md`.
+## Power BI pack (`powerbi/`)
+* `data/` nine star-schema CSVs: dimensions `dim_sku`, `dim_abc`, `dim_calendar`, `dim_policy`, `dim_method`; facts `fact_forecast` (SKU x week x method), `fact_sim_weekly` (SKU x week x policy), `fact_replenishment_plan` (SKU, last week), `fact_sensitivity` (policy x lead time x service level).
+* `measures.dax` 46 measures (fill rate, inventory $ per SKU and total, stockout weeks, auto-approve share, WAPE, and more).
+* `BUILD_GUIDE.md` step-by-step for four pages: Executive KPIs, Item worklist, Forecast accuracy, What-if sensitivity.
+* `expected_values.csv` the same KPIs computed in pandas, to check your measures against.
+* **Not included:** the `.pbix` report itself. Power BI Desktop is Windows-only and was not available where this was prepared, so the DAX measures have not been run inside Power BI. The preview charts `outputs/figures/04_exec_kpis.png`, `05_item_worklist.png`, `06_forecast_accuracy.png` and `07_whatif_sensitivity.png` show what each page should say.
+
+## Project structure
+```
+data/raw/               original M5 files (git-ignored; run src/download_data.py)
+data/processed/         tidy tables built by the scripts (small, committed)
+src/                    readable, commented Python (one script per pipeline step)
+src/copilot/            planner copilot: tools, grounding check, optional LLM layer
+tests/                  copilot and Power BI export tests
+app.py                  Streamlit app: Results tab + Copilot tab
+outputs/tables/         metrics and result tables
+outputs/figures/        charts (01-03 data profile, 04-07 Power BI page previews)
+outputs/copilot/        sample draft purchase orders (CSV + markdown)
+outputs/interfaces/     files a later freight / exceptions project could read
+powerbi/                star-schema CSVs, DAX measures, build guide
+docs/                   case study, PRD, demo script, assumptions, copilot examples, notes
+notebooks/              optional exploration (empty)
+```
+`docs/lessons/01-the-problem-and-the-data.md` is an unfinished draft; `docs/3-day-plan.md` and `docs/shared-data-model.md` are earlier planning notes (the deadline was dropped).
 
 ## Limitations (honest list)
-* One store, one category, public 2011-2016 data; no real costs or lead times (assumptions, tested for sensitivity).
+* One store, one category, public 2011-2016 data; no real costs, lead times or stock levels (assumptions, with a lead-time and service-level sensitivity). The spreadsheet baseline is a common rule, tested only at 3 weeks of cover.
+* The fill-rate gain is 1.5 points on one 26-week window; no confidence interval was computed. The overstock count is higher under the statistical policy, especially for slow items, where LightGBM also forecasts worse than the 4-week average.
 * Zero sales may include stockout days that M5 does not reveal, so demand can be under-stated.
-* The auto-approve share is a rule, not a measured planner approval rate, until testers use the tool.
+* The auto-approve share is a rule, not a measured planner approval rate, until real planners use the tool.
+* The final-week plan is a replay of held-out data; order quantities are continuous (no pack sizes).
+* The copilot has been tested only in no-key mode and against local mock servers, not a live LLM. The number check proves no number was invented, not that the wording is perfect.
+* The Power BI report was not built or opened by me; only its data, measures and guide are provided and tested as described above.
 * Results show the method, not a guarantee for any specific company.
 
+## Licence and data note
+* **Code:** MIT licence (`LICENSE`). Change it before publishing if you prefer another.
+* **Data:** the M5 Forecasting (Walmart) competition data is governed by the Kaggle competition rules (research / non-commercial use, limits on redistribution). The raw files are not committed. Small derived tables for a 150-SKU subset (`data/processed/`, `outputs/`, `powerbi/data/`) are committed as a judgement call; re-read the rules (link in `data/README.md`) before making the repository public, and if in doubt git-ignore those folders and let people regenerate them.
+* **No private data:** nothing here comes from any employer or company; costs and lead times are assumptions stated in `docs/assumptions.md`.
+
 ## Author
-Keshav Jolly - M.Eng. Engineering Management, Washington University in St. Louis. TODO: LinkedIn link.
+Keshav Jolly - M.Eng. Engineering Management, Washington University in St. Louis. Background in replenishment planning for a distribution business (Excel and VBA), which is the workflow this project rebuilds on public data. TODO: add LinkedIn link.
