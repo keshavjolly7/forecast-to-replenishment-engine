@@ -65,7 +65,7 @@ Default assumptions: lead time 1 week, weekly review, 95% service level, unit co
 | Days-of-supply (3 weeks of 4-week MA) | 95.4% | 2,671 | 20.02 | $34.87 | $49.82 | 439 (11.3%) | 245 |
 | Statistical (forecast + 95% safety stock) | **96.9%** | **1,795** | 20.19 | **$31.79** | **$45.41** | **288 (7.4%)** | 458 |
 
-On this holdout the statistical policy **raised fill rate by 1.5 percentage points** (95.4% → 96.9%) and **cut average inventory value at cost by 8.8%** ($34.87 → $31.79). Average units on hand were almost unchanged (+0.8%); the dollar reduction comes from holding less of the higher-priced mix, especially in class A (inventory $ at cost $53.76 vs $67.91, with fill rate 98.0% vs 97.1%). Class C gets a higher fill rate (92.5% vs 89.1%) but holds more stock, and more SKU-weeks trip the overstock flag (weeks of cover > 6). That trade-off is real and is not hidden.
+On this holdout the statistical policy **raised fill rate by 1.5 percentage points** (95.4% → 96.9%) and **cut average inventory value at cost by 8.8%** ($34.87 → $31.79 per SKU on average; multiply by 150 SKUs for the store total). Average units on hand were almost unchanged (+0.8%); the dollar reduction comes from holding less of the higher-priced mix, especially in class A (inventory $ at cost $53.76 vs $67.91, with fill rate 98.0% vs 97.1%). Class C gets a higher fill rate (92.5% vs 89.1%) but holds more stock, and more SKU-weeks trip the overstock flag (weeks of cover > 6). That trade-off is real and is not hidden.
 
 If lead time is 2 or 3 weeks and the spreadsheet rule still targets 3 weeks of cover, fill rate falls to 84.4% and 69.7%. The statistical policy, which scales safety stock with lead time, stays in the mid-90s. Grid: `outputs/tables/sensitivity.csv`.
 
