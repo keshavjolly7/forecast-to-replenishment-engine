@@ -144,9 +144,9 @@ def render_what_if(r: dict) -> str:
     return "\n".join([
         f"**Scenario:** lead time {sc['lead_time_weeks']} weeks, {_f(sc['service_level_pct'])}% service level, "
         f"replayed over the same {sc['holdout_weeks']} holdout weeks. The spreadsheet rule still orders up to {sc['spreadsheet_cover_weeks']} weeks of the 4-week average.",
-        f"- **Statistical policy:** fill rate {_f(st['fill_rate_pct'])}%, average inventory {_money(st['avg_inventory_dollars_cost'])} at cost, "
+        f"- **Statistical policy:** fill rate {_f(st['fill_rate_pct'])}%, average inventory per SKU {_money(st['avg_inventory_dollars_cost'])} at cost, "
         f"{_f(st['lost_sales_units'], 0)} units of lost sales, {st['stockout_sku_weeks']} stockout SKU-weeks.",
-        f"- **Spreadsheet policy:** fill rate {_f(sp['fill_rate_pct'])}%, average inventory {_money(sp['avg_inventory_dollars_cost'])} at cost, "
+        f"- **Spreadsheet policy:** fill rate {_f(sp['fill_rate_pct'])}%, average inventory per SKU {_money(sp['avg_inventory_dollars_cost'])} at cost, "
         f"{_f(sp['lost_sales_units'], 0)} units of lost sales, {sp['stockout_sku_weeks']} stockout SKU-weeks.",
         f"- **Statistical vs spreadsheet:** fill rate {abs(d['fill_rate_pp']):.1f} points {_sign_word(d['fill_rate_pp'])}, "
         f"inventory value {abs(d['avg_inventory_dollars_cost_pct']):.1f}% {_sign_word(d['avg_inventory_dollars_cost_pct'])}.",
@@ -179,9 +179,9 @@ def render_headline(r: dict) -> str:
         f"**Headline results** ({r['scope']}, {r['holdout_weeks']}-week replay). "
         f"Assumptions: lead time {asm['lead_time_weeks']} week, {_f(asm['service_level_pct'], 0)}% service level, "
         f"unit cost {_f(asm['unit_cost_pct_of_price'], 0)}% of shelf price, spreadsheet rule covers {asm['spreadsheet_cover_weeks']} weeks.",
-        f"- **Statistical policy:** fill rate {_f(s['fill_rate_pct'])}%, average inventory {_money(s['avg_inventory_dollars_cost'])} at cost, "
+        f"- **Statistical policy:** fill rate {_f(s['fill_rate_pct'])}%, average inventory per SKU {_money(s['avg_inventory_dollars_cost'])} at cost, "
         f"{_f(s['lost_sales_units'], 0)} lost units, {s['stockout_sku_weeks']} stockout SKU-weeks, {s['overstock_sku_weeks']} overstock SKU-weeks.",
-        f"- **Spreadsheet policy:** fill rate {_f(a['fill_rate_pct'])}%, average inventory {_money(a['avg_inventory_dollars_cost'])} at cost, "
+        f"- **Spreadsheet policy:** fill rate {_f(a['fill_rate_pct'])}%, average inventory per SKU {_money(a['avg_inventory_dollars_cost'])} at cost, "
         f"{_f(a['lost_sales_units'], 0)} lost units, {a['stockout_sku_weeks']} stockout SKU-weeks, {a['overstock_sku_weeks']} overstock SKU-weeks.",
         f"- **Difference:** fill rate {abs(d['fill_rate_pp']):.1f} points {_sign_word(d['fill_rate_pp'])}; "
         f"inventory value {abs(d['avg_inventory_dollars_cost_pct']):.1f}% {_sign_word(d['avg_inventory_dollars_cost_pct'])}.",

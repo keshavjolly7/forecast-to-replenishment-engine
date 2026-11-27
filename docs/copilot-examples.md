@@ -45,8 +45,8 @@ Tools called: explain_item{'sku': 'FOODS_1_006'}
 Tools called: what_if{'lead_time': 2}
 
 **Scenario:** lead time 2 weeks, 95.0% service level, replayed over the same 26 holdout weeks. The spreadsheet rule still orders up to 3 weeks of the 4-week average.
-- **Statistical policy:** fill rate 96.6%, average inventory $42.85 at cost, 1967 units of lost sales, 303 stockout SKU-weeks.
-- **Spreadsheet policy:** fill rate 84.4%, average inventory $19.26 at cost, 9008 units of lost sales, 1165 stockout SKU-weeks.
+- **Statistical policy:** fill rate 96.6%, average inventory per SKU $42.85 at cost, 1967 units of lost sales, 303 stockout SKU-weeks.
+- **Spreadsheet policy:** fill rate 84.4%, average inventory per SKU $19.26 at cost, 9008 units of lost sales, 1165 stockout SKU-weeks.
 - **Statistical vs spreadsheet:** fill rate 12.2 points higher, inventory value 122.5% higher.
 - **Statistical vs the default scenario** (lead time 1 week, 95.0% service): fill rate 96.9% -> 96.6% (0.3 points lower), inventory $31.79 -> $42.85 (34.8% higher).
 Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.
@@ -58,8 +58,8 @@ Re-run of the project's 26-week replay (src/simulate.py); demand is the actual h
 Tools called: what_if{'lead_time': 3, 'service_level': 98.0}
 
 **Scenario:** lead time 3 weeks, 98.0% service level, replayed over the same 26 holdout weeks. The spreadsheet rule still orders up to 3 weeks of the 4-week average.
-- **Statistical policy:** fill rate 97.0%, average inventory $63.09 at cost, 1747 units of lost sales, 220 stockout SKU-weeks.
-- **Spreadsheet policy:** fill rate 69.7%, average inventory $14.30 at cost, 17491 units of lost sales, 1754 stockout SKU-weeks.
+- **Statistical policy:** fill rate 97.0%, average inventory per SKU $63.09 at cost, 1747 units of lost sales, 220 stockout SKU-weeks.
+- **Spreadsheet policy:** fill rate 69.7%, average inventory per SKU $14.30 at cost, 17491 units of lost sales, 1754 stockout SKU-weeks.
 - **Statistical vs spreadsheet:** fill rate 27.3 points higher, inventory value 341.3% higher.
 - **Statistical vs the default scenario** (lead time 1 week, 95.0% service): fill rate 96.9% -> 97.0% (0.1 points higher), inventory $31.79 -> $63.09 (98.5% higher).
 Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.
@@ -101,8 +101,8 @@ Files: `outputs/copilot/po_auto_approve.csv` and `outputs/copilot/po_auto_approv
 Tools called: headline_results{}
 
 **Headline results** (store CA_1, FOODS, 150 SKUs, weekly, 26-week replay). Assumptions: lead time 1 week, 95% service level, unit cost 70% of shelf price, spreadsheet rule covers 3 weeks.
-- **Statistical policy:** fill rate 96.9%, average inventory $31.79 at cost, 1795 lost units, 288 stockout SKU-weeks, 458 overstock SKU-weeks.
-- **Spreadsheet policy:** fill rate 95.4%, average inventory $34.87 at cost, 2671 lost units, 439 stockout SKU-weeks, 245 overstock SKU-weeks.
+- **Statistical policy:** fill rate 96.9%, average inventory per SKU $31.79 at cost, 1795 lost units, 288 stockout SKU-weeks, 458 overstock SKU-weeks.
+- **Spreadsheet policy:** fill rate 95.4%, average inventory per SKU $34.87 at cost, 2671 lost units, 439 stockout SKU-weeks, 245 overstock SKU-weeks.
 - **Difference:** fill rate 1.5 points higher; inventory value 8.8% lower.
 - **Forecast error (WAPE):** hybrid 33.0%, LightGBM only 33.5%, 4-week moving average 35.3%.
 - **Auto-approve candidates:** 86 of 150 SKUs (57.3%), a rule-based share, not a measured planner approval rate.
