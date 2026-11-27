@@ -72,16 +72,48 @@ If lead time is 2 or 3 weeks and the spreadsheet rule still targets 3 weeks of c
 ### Auto-approve share (`outputs/tables/replenishment_plan.csv`)
 On the last holdout week, under the rule “auto-approve if there is no stockout-risk or overstock flag,” **86 of 150 SKUs (57.3%)** are auto-approve candidates and 64 need review. This is a **rule-based share**, not a measured rate of planner approvals.
 
-The planner copilot (explain-an-order / what-if) is not built yet.
+The planner copilot is described in the **Planner copilot** section below.
 
 Result statement (from this run):
 > On 26 weeks of held-out Walmart data (150 food items, one store), a forecast-based policy with 95% safety stock kept fill rate at 96.9% while cutting average inventory value (at a 70% cost-to-price assumption) by 8.8% versus a 3-week days-of-supply spreadsheet rule, which filled 95.4%.
+
+## Planner copilot
+**Principle: math decides, AI explains.** The copilot never calculates. It calls five Python tools (`src/copilot/tools.py`) over the tables this project already produced and may only quote numbers those tools return.
+
+| Tool | What it returns |
+|---|---|
+| `list_at_risk_items(flag)` | SKUs flagged `stockout_risk`, `overstock`, `slow_mover`, `needs_review` or `auto_approve`, most urgent first |
+| `explain_item(sku)` | forecast, safety stock, reorder point, on-hand, recommended order, and why the SKU is (or is not) flagged |
+| `what_if(lead_time, service_level)` | re-runs this project's own 26-week simulation (`src/simulate.py`) with new assumptions and compares the statistical policy with the 3-week spreadsheet rule |
+| `draft_purchase_order(skus or "auto-approve")` | PO table (SKU, qty rounded up to whole units, unit-cost proxy, extended cost, reason) saved as CSV + markdown in `outputs/copilot/`; a draft, never sent anywhere |
+| `headline_results()` | fill rate, inventory dollars, forecast error, auto-approve share |
+
+**Two modes**
+* **No-key mode (default).** A deterministic router picks the tool and a template writes the answer from the tool output. Works offline; this is what the demo uses unless you add a key.
+* **LLM mode (optional, your own key).** A language model chooses tools (tool calling) and explains the results in its own words. Supports any OpenAI-compatible API (`COPILOT_PROVIDER=openai`, the default) and Anthropic (`COPILOT_PROVIDER=anthropic`). Uses only the standard library, so there is nothing extra to install. Only variables named `COPILOT_*` are read; keys from other tools on your machine are never touched.
+
+**Number-grounding check (`src/copilot/grounding.py`).** Every number in an answer must also appear in the output of a tool called for that answer. Integers must match exactly; decimals must match a tool value rounded to the same precision. In LLM mode, an answer that fails gets one rewrite request, then the app shows the deterministic answer and says why. Limits: numbers spelled out as words are not checked, and the check proves no number was invented or computed outside the tools, not that the wording around it is perfect.
+
+**Set your key on Windows (PowerShell).** Do not paste a key into chat, code or git.
+```
+# this PowerShell window only
+$env:COPILOT_API_KEY = "paste-your-key-here"
+$env:COPILOT_MODEL   = "a-model-name-your-provider-offers"
+$env:COPILOT_PROVIDER = "openai"      # or "anthropic"
+# optional: $env:COPILOT_BASE_URL = "https://your-openai-compatible-endpoint/v1"
+streamlit run app.py
+```
+To keep it across sessions, either use `setx COPILOT_API_KEY "..."` (then open a new PowerShell) or create a file named `.env` in the project root with lines like `COPILOT_API_KEY=...` and `COPILOT_MODEL=...` (`.env` is git-ignored). Provider usage may cost money; set a spending limit with your provider first.
+
+**Tests (`tests/test_copilot.py`, run `python tests/test_copilot.py`).** 21 planner questions run in no-key mode must call the expected tool(s), pass the grounding check, and match a fact recomputed directly from the CSV tables. Further tests check that the grounding checker catches invented numbers, and that the LLM tool-calling loop (OpenAI-style and Anthropic-style) works against a local mock server, including repair, fallback and key handling. The mock tests exercise our code, not a real model; a live-LLM test runs only if a key is set. Latest results: `outputs/tables/copilot_test_results.csv`; real example answers: `docs/copilot-examples.md`.
 
 ## Project structure
 ```
 data/raw/               original M5 files (git-ignored; run src/download_data.py)
 data/processed/         tidy tables built by the scripts (small, committed)
 src/                    readable, commented Python
+src/copilot/            planner copilot: tools, grounding check, optional LLM layer
+tests/                  copilot tests (python tests/test_copilot.py)
 app.py                  Streamlit demo (wired on Day 2-3)
 notebooks/              optional exploration
 outputs/tables/         metrics and result tables (also feed Power BI)
@@ -106,12 +138,13 @@ python src/features.py                # lag / price / calendar features
 python src/train_lgbm.py              # rolling LightGBM + hybrid rule (a few minutes)
 python src/simulate.py                # safety stock, orders, 26-week simulation, sensitivity
 python src/export_interfaces.py       # files for later freight / exceptions projects
-streamlit run app.py                  # local demo of the numbers we have so far
+streamlit run app.py                  # local demo: Results tab + Copilot tab
+python tests/test_copilot.py          # copilot tests (no key needed)
 ```
 Run all commands from the project root.
 
 ## Roadmap
-Forecasting and the inventory simulation are in place. Still to build: the planner copilot, a finished Streamlit/Power BI demo, and the case study. The 3-day deadline was dropped; see `docs/3-day-plan.md`.
+Forecasting and the inventory simulation are in place. The planner copilot and a Streamlit app are built. Still to build: the Power BI view and the case study. The 3-day deadline was dropped; see `docs/3-day-plan.md`.
 
 ## Limitations (honest list)
 * One store, one category, public 2011-2016 data; no real costs or lead times (assumptions, tested for sensitivity).
