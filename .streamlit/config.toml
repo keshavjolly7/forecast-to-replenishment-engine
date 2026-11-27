@@ -1,0 +1,17 @@
+# Theme for the Streamlit demo. Colours only; no numbers live here.
+# toolbarMode=minimal hides Streamlit's default chrome so the demo looks like a product.
+
+[theme]
+base = "light"
+primaryColor = "#1f4e79"
+backgroundColor = "#f4f6f8"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1c2331"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false

@@ -23,7 +23,7 @@ Inventory dollars are an average **per SKU**; multiply by 150 SKUs for the store
 |---|---|
 | See the story on one page | `docs/case-study.md` |
 | Know what was built and why | `docs/prd.md` |
-| Run the app / record the demo | `streamlit run app.py`, `docs/demo-script.md` |
+| Run the app / record the demo | `streamlit run app.py` (KPI cards, charts, worklist, copilot), `docs/demo-script.md` |
 | Build the Power BI report | `powerbi/BUILD_GUIDE.md` (the `.pbix` is not included; see below) |
 | See the assumptions | `docs/assumptions.md`, `src/config.py` |
 | See copilot example answers | `docs/copilot-examples.md` |
@@ -34,7 +34,7 @@ Install Python 3.11 or 3.12 from python.org (tick "Add python.exe to PATH"). Fro
 py -m venv .venv
 .venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 pip install -r requirements.txt
-streamlit run app.py                  # opens the app in your browser
+streamlit run app.py                  # opens the app in your browser (Results + Copilot tabs)
 python tests/test_copilot.py          # copilot tests, no key needed
 python tests/test_powerbi_export.py   # Power BI star-schema checks
 ```
@@ -165,7 +165,8 @@ data/processed/         tidy tables built by the scripts (small, committed)
 src/                    readable, commented Python (one script per pipeline step)
 src/copilot/            planner copilot: tools, grounding check, optional LLM layer
 tests/                  copilot and Power BI export tests
-app.py                  Streamlit app: Results tab + Copilot tab
+app.py                  Streamlit app: Results (KPI cards, charts, worklist) + Copilot
+.streamlit/             app theme (config.toml)
 outputs/tables/         metrics and result tables
 outputs/figures/        charts (01-03 data profile, 04-07 Power BI page previews)
 outputs/copilot/        sample draft purchase orders (CSV + markdown)
