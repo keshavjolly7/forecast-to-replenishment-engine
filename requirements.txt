@@ -7,6 +7,7 @@ matplotlib>=3.8
 scikit-learn>=1.4
 lightgbm>=4.3
 openpyxl>=3.1
+streamlit>=1.32
 # Added later (Day 2): uncomment when you reach the AI assistant step
 # python-dotenv>=1.0     # reads your API key from a local .env file (never commit .env)
 # openai>=1.0            # or whichever LLM provider you choose
