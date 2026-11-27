@@ -1,6 +1,6 @@
 # Forecast-to-Replenishment Engine with planner copilot
 
-> **Project 1 of the Supply Chain AI Portfolio** (plan started Nov 21, 2026). **Status: Day 0 (scaffold + baseline done, Nov 26 2026).** Sections marked TODO are filled in during the Nov 27-29 sprint. Numbers below come from code in this repo, never typed by hand.
+> **Status: forecast + inventory policy built (26 Nov 2026).** Numbers below come from code in this repo, never typed by hand. Lesson 1 is a draft only; teaching notes come later.
 
 **One-line pitch:** a replenishment engine that turns a demand forecast into *what to order, how much, and why*, compares the policy with a days-of-supply spreadsheet, flags stockout and overstock risk, and uses an AI copilot only to explain tool results and draft the PO.
 
@@ -44,17 +44,38 @@ From `outputs/tables/baseline_metrics.csv`. WAPE = total absolute error / total 
 Best baseline to beat: **4-week moving average, WAPE 35.3%**. Weekly SKU-level grocery demand at a single store is noisy (many slow, intermittent items), so high WAPE is expected; for the 4-week MA, WAPE is lower for fast movers (class A: 31.3%) than slow ones (class C: 52.4%).
 
 ## Results
-Headline results use the language from the portfolio plan. Every X and Y is filled from a file in `outputs/tables/`, or left as TODO until that file exists.
+Every figure below is from a file in `outputs/tables/`. The 26-week holdout is 21 Nov 2015 – 20 May 2016 (3,900 SKU-weeks, 57,641 units of demand). Order quantities are left continuous (not rounded to packs).
 
-| Item | Type | Result |
-|---|---|---|
-| Fill rate and average inventory $ vs a days-of-supply spreadsheet policy | Headline | TODO Day 2 (`simulation_results.csv`) |
-| Share of orders that are auto-approve candidates under the risk rule | North star (rule-based proxy until testers review after Nov 29) | TODO Day 2 (`replenishment_plan.csv`) |
-| LightGBM forecast WAPE vs 4-week moving average (35.3%) | Supporting | TODO Day 1 (`model_metrics.csv`) |
-| Copilot answers grounded in tool results | Guardrail | TODO Day 2 (test-set score) |
+### Forecast error (`outputs/tables/model_metrics.csv`)
+Rolling 1-week-ahead, same window as the baseline. Lower WAPE is better.
 
-Result statement to complete on Day 2 (do not fill in ahead of the run):
-> On 6 months of held-out Walmart data, the AI policy kept fill rate at X% while cutting average inventory by Y% versus a days-of-supply spreadsheet policy.
+| Method | MAE (units/SKU-week) | WAPE | Bias |
+|---|---:|---:|---:|
+| **Operational hybrid** (LightGBM on A/B, 4-week MA on C) | **4.88** | **33.0%** | −0.7% |
+| LightGBM only | 4.95 | 33.5% | +0.7% |
+| 4-week moving average | 5.21 | 35.3% | −0.9% |
+
+LightGBM alone beats the 4-week average overall (**33.5% vs 35.3% WAPE**, a 1.8 point gain) and on class A (28.4% vs 31.3%) and B (40.6% vs 41.7%). **It loses on class C** (57.9% vs 52.4%) and over-forecasts those slow items (bias +11.9%). That pattern already showed up on the 26 weeks *before* the holdout, so the operational rule — LightGBM for A/B, 4-week average for C — was locked on the calibration window, then scored on the holdout. The hybrid’s holdout WAPE is **33.0%**.
+
+### Inventory policy vs a days-of-supply spreadsheet (`outputs/tables/simulation_results.csv`)
+Default assumptions: lead time 1 week, weekly review, 95% service level, unit cost = 70% of shelf price, spreadsheet rule = order up to 3 weeks of the 4-week average. Full list: `docs/assumptions.md`.
+
+| Policy | Fill rate | Lost units | Avg inventory (units) | Avg inventory $ (at cost) | Avg inventory $ (shelf price) | Stockout SKU-weeks | Overstock SKU-weeks |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Days-of-supply (3 weeks of 4-week MA) | 95.4% | 2,671 | 20.02 | $34.87 | $49.82 | 439 (11.3%) | 245 |
+| Statistical (forecast + 95% safety stock) | **96.9%** | **1,795** | 20.19 | **$31.79** | **$45.41** | **288 (7.4%)** | 458 |
+
+On this holdout the statistical policy **raised fill rate by 1.5 percentage points** (95.4% → 96.9%) and **cut average inventory value at cost by 8.8%** ($34.87 → $31.79). Average units on hand were almost unchanged (+0.8%); the dollar reduction comes from holding less of the higher-priced mix, especially in class A (inventory $ at cost $53.76 vs $67.91, with fill rate 98.0% vs 97.1%). Class C gets a higher fill rate (92.5% vs 89.1%) but holds more stock, and more SKU-weeks trip the overstock flag (weeks of cover > 6). That trade-off is real and is not hidden.
+
+If lead time is 2 or 3 weeks and the spreadsheet rule still targets 3 weeks of cover, fill rate falls to 84.4% and 69.7%. The statistical policy, which scales safety stock with lead time, stays in the mid-90s. Grid: `outputs/tables/sensitivity.csv`.
+
+### Auto-approve share (`outputs/tables/replenishment_plan.csv`)
+On the last holdout week, under the rule “auto-approve if there is no stockout-risk or overstock flag,” **86 of 150 SKUs (57.3%)** are auto-approve candidates and 64 need review. This is a **rule-based share**, not a measured rate of planner approvals.
+
+The planner copilot (explain-an-order / what-if) is not built yet.
+
+Result statement (from this run):
+> On 26 weeks of held-out Walmart data (150 food items, one store), a forecast-based policy with 95% safety stock kept fill rate at 96.9% while cutting average inventory value (at a 70% cost-to-price assumption) by 8.8% versus a 3-week days-of-supply spreadsheet rule, which filled 95.4%.
 
 ## Project structure
 ```
@@ -81,13 +102,16 @@ python src/prepare_data.py            # build 150-SKU weekly tables
 python src/profile_data.py            # data profile
 python src/baseline.py                # baseline forecasts + metrics
 python src/export_csv.py              # CSVs for Excel / Power BI
-# After Day 2-3:
-# streamlit run app.py
+python src/features.py                # lag / price / calendar features
+python src/train_lgbm.py              # rolling LightGBM + hybrid rule (a few minutes)
+python src/simulate.py                # safety stock, orders, 26-week simulation, sensitivity
+python src/export_interfaces.py       # files for later freight / exceptions projects
+streamlit run app.py                  # local demo of the numbers we have so far
 ```
 Run all commands from the project root.
 
 ## Roadmap
-The Nov 27-29 sprint gets this project to a **demo-able** state (see `docs/3-day-plan.md`): Day 1 forecasting vs baseline; Day 2 safety stock, simulation, copilot; Day 3 Streamlit, Power BI, README, demo script, case study. Work after Nov 29 (user tests, Projects 2-4, SAP course, hosting) is listed as deferred in that plan.
+Forecasting and the inventory simulation are in place. Still to build: the planner copilot, a finished Streamlit/Power BI demo, and the case study. The 3-day deadline was dropped; see `docs/3-day-plan.md`.
 
 ## Limitations (honest list)
 * One store, one category, public 2011-2016 data; no real costs or lead times (assumptions, tested for sensitivity).
