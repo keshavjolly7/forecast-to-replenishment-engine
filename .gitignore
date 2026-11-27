@@ -1,0 +1,22 @@
+# --- Big raw data: re-download with `python src/download_data.py` ---
+data/raw/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# --- Secrets: NEVER commit API keys ---
+.env
+*.key
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+*.tmp
+~$*
+
+# Power BI temp/cache files (keep the .pbix itself only if it is small)
+powerbi/*.pbix.bak

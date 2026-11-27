@@ -1,0 +1,38 @@
+"""
+config.py - ONE place for every setting in the project.
+
+Why: if an interviewer asks "what did you assume?", you point at this file.
+Change a number here and re-run; nothing is hard-coded elsewhere.
+"""
+from pathlib import Path
+
+# ---------- Folders (paths are built relative to the project root so the
+# project works the same on Windows, Mac, or the box) ----------
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"            # downloaded M5 files (NOT in git)
+PROCESSED = ROOT / "data" / "processed"  # cleaned files this project creates
+OUT_TABLES = ROOT / "outputs" / "tables"
+OUT_FIGS = ROOT / "outputs" / "figures"
+
+# ---------- Scope: which part of M5 we use ----------
+STORE_ID = "CA_1"        # one Walmart store (California store #1)
+CATEGORY = "FOODS"       # grocery: fast movers AND slow/intermittent movers
+N_SKUS = 150             # how many SKUs we keep (see select_skus in prepare_data.py)
+
+# M5 has 1,941 daily columns (d_1..d_1941). d_1 is a Saturday (2011-01-29) and
+# Walmart weeks run Saturday-Friday, so d_1939 is the last FULL week (Fri 2016-05-20).
+# d_1940-d_1941 are a 2-day partial week, so we drop them to avoid a fake "low" week.
+LAST_FULL_DAY = 1939
+
+# ---------- Forecast evaluation ----------
+HOLDOUT_WEEKS = 26       # last 26 full weeks (~6 months) are the "future" we test on
+SEASONAL_LAG_WEEKS = 52  # seasonal naive = "same week last year"
+MA_WINDOWS = (4, 13)     # moving-average windows in weeks (1 month, 1 quarter)
+
+# ---------- Inventory assumptions (M5 has NO costs / lead times / stock levels,
+# so these are ASSUMPTIONS. They go on the assumptions sheet + sensitivity run.) ----------
+LEAD_TIME_WEEKS = 1      # supplier lead time (placeholder)
+REVIEW_PERIOD_WEEKS = 1  # we review and order weekly
+SERVICE_LEVEL = 0.95     # target in-stock probability per cycle
+HOLDING_COST_PCT = 0.20  # yearly holding cost as % of unit cost
+UNIT_COST_PCT_OF_PRICE = 0.70  # assume cost = 70% of shelf price (grocery margin ballpark)

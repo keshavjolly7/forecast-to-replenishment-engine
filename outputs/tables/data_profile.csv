@@ -1,0 +1,25 @@
+metric,value
+Store,CA_1
+Category,FOODS
+SKUs in scope,150
+First day,2011-01-29
+Last day (last full week),2016-05-20
+Days of history,1939
+Weeks of history,277
+Holdout weeks,26
+Holdout starts (week_start),2015-11-21
+Daily SKU-rows,290850
+Total units sold (all days),673421
+"Zero-sales share, SKU-days (all history)",0.5779
+"Zero-sales share, SKU-weeks (all history)",0.335
+"Zero-sales share, SKU-weeks (carried weeks only)",0.1729
+"Zero-sales share, SKU-days (holdout only)",0.4595
+"Zero-sales share, SKU-weeks (holdout only)",0.1269
+Median SKU zero-day share,0.6202
+SKUs with >50% zero days,95
+Missing-price share of SKU-weeks (not carried),0.196
+Median shelf price ($),2.83
+Min / max median shelf price ($),0.20 / 9.97
+Median units per SKU per week (holdout),7.538461538461538
+Top SKU share of units,0.1911
+Top 20% of SKUs share of units,0.7216

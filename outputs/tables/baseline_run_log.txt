@@ -1,0 +1,23 @@
+Holdout: 26 weeks x 150 SKUs = 3900 SKU-weeks; total actual units = 57641
+
+Overall:
+            method  MAE_units   WAPE    Bias
+  naive_last_week     5.5128 0.3730 -0.0045
+             ma_4     5.2119 0.3526 -0.0093
+            ma_13     6.0878 0.4119 -0.0116
+seasonal_naive_52     9.5359 0.6452  0.0173
+
+By ABC class:
+            method  MAE_units   WAPE    Bias abc_class
+  naive_last_week     9.8169 0.3118  0.0001         A
+             ma_4     9.8588 0.3131 -0.0009         A
+            ma_13    12.1108 0.3846  0.0150         A
+seasonal_naive_52    18.5838 0.5902  0.0940         A
+  naive_last_week     4.3438 0.4850 -0.0125         B
+             ma_4     3.7348 0.4170 -0.0269         B
+            ma_13     4.0063 0.4473 -0.0663         B
+seasonal_naive_52     6.4231 0.7172 -0.1465         B
+  naive_last_week     2.3777 0.6101 -0.0235         C
+             ma_4     2.0419 0.5240 -0.0362         C
+            ma_13     2.1462 0.5507 -0.1005         C
+seasonal_naive_52     3.6008 0.9240 -0.2256         C
