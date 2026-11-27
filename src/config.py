@@ -36,3 +36,15 @@ REVIEW_PERIOD_WEEKS = 1  # we review and order weekly
 SERVICE_LEVEL = 0.95     # target in-stock probability per cycle
 HOLDING_COST_PCT = 0.20  # yearly holding cost as % of unit cost
 UNIT_COST_PCT_OF_PRICE = 0.70  # assume cost = 70% of shelf price (grocery margin ballpark)
+
+# ---------- Model / policy extras ----------
+RANDOM_SEED = 42
+# Weeks of pre-holdout forecasts we also generate so safety stock can use
+# past forecast *errors* (not raw demand volatility) without peeking at the holdout.
+CALIBRATION_WEEKS = 26
+# Days-of-supply spreadsheet policy: order up to this many weeks of the 4-week MA.
+DOS_COVER_WEEKS = 3
+# Flag "overstock" when end-of-week on-hand exceeds this many weeks of the forecast.
+OVERSTOCK_COVER_WEEKS = 6
+# Slow-mover flag: mean weekly demand below this (units).
+SLOW_MOVER_UNITS = 1.0
