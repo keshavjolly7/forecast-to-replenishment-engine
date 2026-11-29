@@ -6,7 +6,7 @@ calendar of week t itself, which a planner would know in advance: Thanksgiving
 is on the calendar before the week starts). The target, `units`, is week t's
 sales and is NEVER used as a feature.
 
-Feature groups (so you can explain them in an interview):
+Feature groups:
   * Lags: sales 1, 2, 4, 8, and 52 weeks ago ("what happened last week / last year").
   * Rolling means/std: average and volatility of the last 4 and 13 completed weeks.
   * Intermittency: weeks since the last non-zero sale, and a "sold last week?" flag.

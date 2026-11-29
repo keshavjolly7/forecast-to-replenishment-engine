@@ -189,8 +189,7 @@ def main():
     a = simulate_policy(hold, prices, sigma_map, "days_of_supply",
                         lead_time=cfg.LEAD_TIME_WEEKS, service_level=np.nan,
                         cover_weeks=cfg.DOS_COVER_WEEKS)
-    # service_level nan breaks z; pass a dummy and ignore. Fix: use 0.95 placeholder but policy name dos.
-    # Actually I passed nan — z_from_service_level will not be called for dos. Good.
+    # The spreadsheet rule has no service level, so NaN is passed; it never computes a z-value.
     b = simulate_policy(hold, prices, sigma_map, "statistical",
                         lead_time=cfg.LEAD_TIME_WEEKS, service_level=cfg.SERVICE_LEVEL)
     weekly_out = pd.concat([a, b], ignore_index=True)

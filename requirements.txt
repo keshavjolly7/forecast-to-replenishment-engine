@@ -1,14 +1,10 @@
-# Minimum versions (tested on Python 3.13 on the build box; Python 3.11 or 3.12 on Windows is fine).
-# requirements-lock.txt has the exact versions used to produce the numbers in the README.
-pandas>=2.2
-numpy>=1.26
-pyarrow>=15
-matplotlib>=3.8
-scikit-learn>=1.4
-lightgbm>=4.3
-openpyxl>=3.1
-streamlit>=1.32
-# Added later (Day 2): uncomment when you reach the AI assistant step
-# python-dotenv>=1.0     # reads your API key from a local .env file (never commit .env)
-# openai>=1.0            # or whichever LLM provider you choose
-# jupyter>=1.0           # only if you prefer notebooks over VS Code's interactive window
+# Python 3.11-3.13. These are the exact versions that produced the published results
+# (built and tested with Python 3.13). requirements-lock.txt pins every sub-dependency too.
+pandas==3.1.1
+numpy==2.5.5
+pyarrow==26.0.1
+matplotlib==3.11.2
+lightgbm==4.7.0
+streamlit==1.67.0
+altair==6.3.0
+# The optional LLM mode of the copilot uses only the Python standard library: nothing extra to install.

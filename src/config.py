@@ -1,8 +1,9 @@
 """
 config.py - ONE place for every setting in the project.
 
-Why: if an interviewer asks "what did you assume?", you point at this file.
-Change a number here and re-run; nothing is hard-coded elsewhere.
+Why: every assumption lives in one place, so it is easy to see and to change.
+The pipeline scripts read their settings from here: change a number and re-run
+(descriptive text in the app and docs is not updated automatically).
 """
 from pathlib import Path
 
@@ -31,7 +32,7 @@ MA_WINDOWS = (4, 13)     # moving-average windows in weeks (1 month, 1 quarter)
 
 # ---------- Inventory assumptions (M5 has NO costs / lead times / stock levels,
 # so these are ASSUMPTIONS. They go on the assumptions sheet + sensitivity run.) ----------
-LEAD_TIME_WEEKS = 1      # supplier lead time (placeholder)
+LEAD_TIME_WEEKS = 1      # supplier lead time (assumption; 1-3 weeks tested in the sensitivity run)
 REVIEW_PERIOD_WEEKS = 1  # we review and order weekly
 SERVICE_LEVEL = 0.95     # target in-stock probability per cycle
 HOLDING_COST_PCT = 0.20  # yearly holding cost as % of unit cost

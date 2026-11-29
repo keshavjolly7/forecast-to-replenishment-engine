@@ -118,6 +118,12 @@ def style_chart(chart, title, height=300):
 # Header (visible on both tabs)
 # ---------------------------------------------------------------------------
 st.title("Forecast-to-Replenishment Engine")
+if not (TABLES / "replenishment_plan.csv").exists():
+    st.error(
+        "Results are not built yet. The M5 data is not included in this repository: put the three "
+        "M5 files in data/raw/ (see data/README.md), run `python src/run_all.py`, then reload this page."
+    )
+    st.stop()
 st.markdown(
     "**The problem:** order too little and you lose sales; order too much and cash sits on the shelf. "
     "This engine decides how much to order of each item, and why."

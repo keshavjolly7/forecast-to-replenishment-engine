@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "powerbi" / "data"
 T = ROOT / "outputs" / "tables"
 rd = lambda n: pd.read_csv(D / f"{n}.csv")
+if not (D / "fact_sim_weekly.csv").exists():
+    sys.exit("Power BI tables not built yet. Put the M5 files in data/raw/ (see data/README.md), "
+             "then run: python src/run_all.py")
 
 
 class StarSchema(unittest.TestCase):

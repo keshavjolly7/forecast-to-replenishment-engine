@@ -1,14 +1,14 @@
 """
-lesson1_charts.py - three charts for Lesson 1, built only from processed data.
+profile_charts.py - three data-profile charts, built only from processed data.
 
 Run from the project root:
-    python src/lesson1_charts.py
+    python src/profile_charts.py
 
 Outputs (overwritten each run):
     outputs/figures/01_weekly_sales_fast_vs_slow.png
     outputs/figures/02_abc_volume_share.png
     outputs/figures/03_sku_concentration.png
-    outputs/figures/lesson1_chart_notes.txt   (the exact numbers drawn on the charts)
+    outputs/figures/profile_chart_notes.txt   (the exact numbers drawn on the charts)
 """
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -143,7 +143,7 @@ def main():
         f"Top {conc['top20_n']} SKUs (20%): {conc['top20_share']*100:.2f}% of units.",
     ]
     text = "\n".join(lines) + "\n"
-    (OUT / "lesson1_chart_notes.txt").write_text(text)
+    (OUT / "profile_chart_notes.txt").write_text(text)
     print(text)
     print("Wrote three PNGs in", OUT)
 

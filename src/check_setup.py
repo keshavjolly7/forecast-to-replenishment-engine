@@ -9,7 +9,7 @@ import sys
 import config as cfg
 
 print("Python", sys.version.split()[0])
-for pkg in ["pandas", "numpy", "matplotlib", "lightgbm", "sklearn", "openpyxl", "pyarrow"]:
+for pkg in ["pandas", "numpy", "matplotlib", "lightgbm", "pyarrow", "streamlit", "altair"]:
     m = importlib.import_module(pkg)
     print(f"  {pkg:<10} {getattr(m, '__version__', '?')}")
 

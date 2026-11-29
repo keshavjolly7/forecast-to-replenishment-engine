@@ -1,9 +1,10 @@
 """
-export_interfaces.py - write the two files later projects can read.
+export_interfaces.py - write two plain CSV feeds that another tool could read
+(for example a freight planner or an exceptions queue):
 
-Project 2 (freight)  <- weekly_outbound_orders.csv
-Project 4 (exceptions) <- exceptions_feed.csv
-Column contracts: docs/shared-data-model.md
+  outputs/interfaces/weekly_outbound_orders.csv  recommended order per SKU for the plan week
+  outputs/interfaces/exceptions_feed.csv         SKUs that need a planner's review, with the reason
+Columns: docs/interfaces.md
 
 Run after simulate.py:  python src/export_interfaces.py
 """
@@ -21,7 +22,7 @@ def main():
         (OUT / "STATUS.txt").write_text(
             "Not generated yet. Run python src/simulate.py first.\n"
         )
-        print("Day 2 tables not found; wrote outputs/interfaces/STATUS.txt")
+        print("Simulation tables not found; wrote outputs/interfaces/STATUS.txt")
         return
 
     plan = pd.read_csv(PLAN)

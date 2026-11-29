@@ -5,7 +5,7 @@ Copilot tests. Run from the project root (venv active):
     python -m unittest discover -s tests    # same checks through unittest
 
 Three groups:
-  1. QUESTIONS   ~20 planner questions run through the NO-KEY deterministic mode. Each must call the
+  1. QUESTIONS   21 planner questions run through the NO-KEY deterministic mode. Each must call the
                  expected tool(s), pass the number-grounding check, and match a fact that is recomputed
                  here straight from the CSV tables (not through the copilot's own code).
   2. GROUNDING   the checker itself: it must catch invented numbers and accept faithful ones.
@@ -28,6 +28,10 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+
+if not (ROOT / "outputs" / "tables" / "replenishment_plan.csv").exists():
+    sys.exit("Results not built yet. Put the M5 files in data/raw/ (see data/README.md), "
+             "then run: python src/run_all.py")
 
 import pandas as pd  # noqa: E402
 
