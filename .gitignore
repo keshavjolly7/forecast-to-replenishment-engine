@@ -1,22 +1,39 @@
-# --- Big raw data: re-download with `python src/download_data.py` ---
-data/raw/
+# --- M5 data is NOT redistributed (Kaggle competition rules). ---
+# Raw files: get them yourself (see data/README.md), then rebuild with `python src/run_all.py`.
+data/raw/*
+!data/raw/.gitkeep
+# Everything built from the raw data at SKU / SKU-week level is regenerated locally, not committed.
+data/processed/*
+!data/processed/.gitkeep
+powerbi/data/*
+!powerbi/data/.gitkeep
+outputs/interfaces/
+outputs/copilot/
+outputs/tables/simulation_weekly.csv
+outputs/tables/replenishment_plan.csv
+outputs/tables/forecast_error_sigma.csv
+# The Power BI file embeds the tables above, so it stays local; the PDF export is kept local too.
+*.pbix
+*.pbix.bak
+powerbi/*.pdf
 
 # --- Python ---
-.venv/
+.venv*/
+venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
 # --- Secrets: NEVER commit API keys ---
 .env
+.env.*
 *.key
 
 # --- OS / editor ---
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
+.idea/
 *.tmp
 ~$*
-
-# Power BI temp/cache files (keep the .pbix itself only if it is small)
-powerbi/*.pbix.bak
