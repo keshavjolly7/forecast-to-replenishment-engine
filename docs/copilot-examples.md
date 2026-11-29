@@ -23,7 +23,7 @@ Tools called: list_at_risk_items{'flag': 'stockout_risk'}
 
 Stockout risk means the inventory position is below the reorder point.
 
-*Grounding check: passed (54 numbers checked).*
+*Grounding check: passed (53 numbers checked).*
 
 ## Q: Explain FOODS_1_006
 
@@ -38,7 +38,7 @@ Tools called: explain_item{'sku': 'FOODS_1_006'}
 - **Why flagged:** stockout_risk: inventory position is below the reorder point. Review status: needs review. Weeks of cover after the week: 0.0 (overstock threshold 6 weeks).
 - **What happened in the replay week:** actual demand was 23 units and 0.0 units of sales were lost.
 
-*Grounding check: passed (31 numbers checked).*
+*Grounding check: passed (30 numbers checked).*
 
 ## Q: What if lead time doubles?
 
@@ -94,7 +94,7 @@ Tools called: draft_purchase_order{'skus': 'auto-approve'}
 
 Files: `outputs/copilot/po_auto_approve.csv` and `outputs/copilot/po_auto_approve.md`. Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units. It is a draft for planner approval and is not sent anywhere.
 
-*Grounding check: passed (82 numbers checked).*
+*Grounding check: passed (81 numbers checked).*
 
 ## Q: How do the two policies compare?
 
@@ -113,6 +113,6 @@ Tools called: headline_results{}
 
 Tools called: none
 
-I can only answer from the project's tables. Try: which items are at risk of stockout; explain FOODS_3_090; what if lead time doubles; draft a purchase order for the auto-approve set; or how do the policies compare. I do not have an answer for that question, and I will not guess.
+I can only answer from the project's tables. Try: which items are at risk of stockout; explain an item by its SKU id; what if lead time doubles; draft a purchase order for the auto-approve set; or how do the policies compare. I do not have an answer for that question, and I will not guess.
 
 *Grounding check: passed (0 numbers checked).*

@@ -195,7 +195,7 @@ RENDERERS = {"headline_results": render_headline, "list_at_risk_items": render_l
              "explain_item": render_explain, "what_if": render_what_if, "draft_purchase_order": render_po}
 
 HELP = ("I can only answer from the project's tables. Try: which items are at risk of stockout; "
-        "explain FOODS_3_090; what if lead time doubles; draft a purchase order for the auto-approve set; "
+        "explain an item by its SKU id; what if lead time doubles; draft a purchase order for the auto-approve set; "
         "or how do the policies compare. I do not have an answer for that question, and I will not guess.")
 
 

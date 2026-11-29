@@ -607,7 +607,7 @@ def show_result(res):
                 f"Number check passed: all {g['checked']} numbers in this answer appear in tool output."
             )
         else:
-            st.error(f"Number check FAILED. Not in tool output: {g['ungrounded']}")
+            st.error(f"Number check FAILED, answer blocked. Not in tool output: {g['ungrounded']}")
         for n in res.get("notes", []):
             st.caption(n)
         with st.expander("Tool calls and raw tool output (the only source of numbers)"):

@@ -37,7 +37,7 @@ import pandas as pd  # noqa: E402
 
 import config as cfg  # noqa: E402
 from copilot import answer, llm  # noqa: E402
-from copilot.grounding import check_grounding  # noqa: E402
+from copilot.grounding import check_grounding, extract_numbers  # noqa: E402
 
 PLAN = pd.read_csv(cfg.OUT_TABLES / "replenishment_plan.csv").set_index("sku", drop=False)
 SENS = pd.read_csv(cfg.OUT_TABLES / "sensitivity.csv")
@@ -179,6 +179,89 @@ class TestGrounding(unittest.TestCase):
         self.assertTrue(check_grounding("I cannot answer that.", [])["ok"])
 
 
+# ------------------------------------------------------------ 2b. output guard: probe cases
+class TestOutputGuard(unittest.TestCase):
+    """Every case from the guard audit. Real tool output where it matters (headline_results)."""
+    @classmethod
+    def setUpClass(cls):
+        from copilot.tools import call_tool
+        cls.H = [call_tool("headline_results", {})]
+
+    def blocked(self, ans, outs, question=""):
+        return not check_grounding(ans, outs, question)["ok"]
+
+    # must be blocked
+    def test_fake_12_percent_blocked(self):
+        self.assertTrue(self.blocked("Fill rate is 96.9% and savings were 12 percent.", self.H))
+
+    def test_fake_currency_blocked(self):
+        self.assertTrue(self.blocked("Recommended order cost is $999.99.", self.H))
+
+    def test_suffixed_fakes_blocked(self):
+        for a in ("Savings were 12M dollars.", "Savings were 15M dollars.", "Inventory turns rose 12x.",
+                  "Fill rate up 7pts.", "Saved $999K."):
+            with self.subTest(answer=a):
+                self.assertTrue(self.blocked(a, self.H))
+
+    def test_suffixed_tokens_are_extracted(self):
+        toks = [n["token"] for n in extract_numbers("12M, 12x, 7pts, $3.49K, 12 percent")]
+        self.assertEqual(toks, ["12M", "12", "7", "$3.49K", "12 percent"])
+
+    def test_range_with_fake_end_blocked(self):
+        self.assertTrue(self.blocked("Lead times of 1-9 weeks were tested.", [{"l": [1, 2, 3]}]))
+
+    def test_explicit_sign_conflict_blocked(self):
+        self.assertTrue(self.blocked("Inventory rose +8.8%.", [{"d": -8.8}]))
+        self.assertTrue(self.blocked("Bias was -0.7%.", [{"bias_pct": 0.7}]))
+
+    def test_unknown_sku_blocked(self):
+        self.assertTrue(self.blocked("Order FOODS_9_123 now.", [{"sku": "FOODS_1_006"}]))
+
+    def test_integer_display_rounding_still_blocked(self):
+        self.assertTrue(self.blocked("About 35.", [{"v": 34.87}]))
+        self.assertTrue(self.blocked("Lost 1,795 units.", [{"lost": 1795.214402}]))
+
+    # must pass
+    def test_display_rounding_passes(self):
+        self.assertFalse(self.blocked("Inventory about $34.9 per SKU.", [{"v": 34.87238}]))
+
+    def test_percent_fraction_conversion_passes(self):
+        self.assertFalse(self.blocked("Fill rate 95.4%.", [{"fill_rate": 0.9536658}]))
+        self.assertTrue(self.blocked("Fill rate 95.6%.", [{"fill_rate": 0.9536658}]))
+
+    def test_k_suffix_conversion_passes(self):
+        self.assertFalse(self.blocked("Orders total $3.49K.", [{"cost": 3485.186882}]))
+        self.assertTrue(self.blocked("Orders total $3.47K.", [{"cost": 3485.186882}]))
+
+    def test_range_and_signs_pass(self):
+        self.assertFalse(self.blocked("Lead times of 1-3 weeks were tested.", [{"l": [1, 2, 3]}]))
+        self.assertFalse(self.blocked("Inventory change -8.8% (8.8% lower).", [{"d": -8.8}]))
+
+    def test_known_sku_and_question_sku_pass(self):
+        self.assertFalse(self.blocked("FOODS_1_006 is fine.", [{"sku": "FOODS_1_006"}]))
+        self.assertFalse(self.blocked("FOODS_9_999 is not in scope.", [{"error": "not found"}],
+                                      question="Explain FOODS_9_999"))
+
+    def test_number_echoed_from_question_passes_and_is_reported(self):
+        g = check_grounding("At 3 weeks lead time, see the table.", [{"x": 96.9}],
+                            question="What if lead time is 3 weeks?")
+        self.assertTrue(g["ok"]); self.assertEqual(g["echoed"], ["3"]); self.assertEqual(g["grounded"], 0)
+
+    def test_spelled_out_numbers_are_a_documented_limit(self):
+        # Not checked (documented limit): words, not digits.
+        self.assertFalse(self.blocked("Savings were twelve percent.", self.H))
+
+    # blocking in the agent (both modes)
+    def test_template_mode_blocks_and_logs(self):
+        import copilot.agent as ag
+        with mock.patch.object(ag.templates, "render", lambda c, o: "Savings were 12 percent."), \
+                self.assertLogs("copilot.guard", level="WARNING") as logs:
+            r = ag.answer("How do the two policies compare?", mode="deterministic", po_dir=TMP)
+        self.assertTrue(r["grounding"]["blocked"]); self.assertEqual(r["grounding"]["ungrounded"], ["12 percent"])
+        self.assertNotIn("12", r["answer"]); self.assertEqual(extract_numbers(r["answer"]), [])
+        self.assertTrue(any("blocked" in n for n in r["notes"])); self.assertTrue(logs.output)
+
+
 # ------------------------------------------------------------ 3. LLM plumbing with a mock model
 class MockHandler(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -299,6 +382,7 @@ class TestLLMPlumbingMock(unittest.TestCase):
                 r = self.ask(s, provider, "fabricate")
             self.assertEqual(r["mode"], "deterministic (LLM fallback)", provider)
             self.assertNotIn("99.9", r["answer"]); self.assertTrue(r["grounding"]["ok"])
+            self.assertFalse(r["grounding"]["blocked"])   # the guarded fallback itself is clean
 
     def test_http_error_falls_back_and_never_leaks_key(self):
         with MockServer() as s:
@@ -345,7 +429,7 @@ def main():
     print(f"\nNo-key mode: {passed}/{len(QUESTIONS)} questions passed (tools + grounding + independent fact check). Wrote {out.relative_to(cfg.ROOT)}")
     suite = unittest.TestSuite()
     loader = unittest.defaultTestLoader
-    for c in (TestGrounding, TestLLMPlumbingMock, TestLiveLLM):
+    for c in (TestGrounding, TestOutputGuard, TestLLMPlumbingMock, TestLiveLLM):
         suite.addTests(loader.loadTestsFromTestCase(c))
     res = unittest.TextTestRunner(verbosity=1).run(suite)
     print(f"Unit + mock-LLM tests: {res.testsRun - len(res.failures) - len(res.errors) - len(res.skipped)} passed, "
