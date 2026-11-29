@@ -1,0 +1,9 @@
+Holdout window starts 2015-11-21 (shaded on chart 1).
+FOODS_3_090: total units=128724, mean weekly=464.71, zero-week share=20.2%
+FOODS_3_442: total units=671, mean weekly=2.42, zero-week share=42.2%
+ABC volume (all 277 weeks):
+  A: 534,918 units (79.43%)
+  B: 95,771 units (14.22%)
+  C: 42,732 units (6.35%)
+Top SKU FOODS_3_090: 128,724 units (19.11%).
+Top 30 SKUs (20%): 72.16% of units.

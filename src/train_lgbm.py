@@ -22,6 +22,18 @@ import config as cfg
 from baseline import score
 from forecast_choice import apply_hybrid, HYBRID_RULE
 
+
+def ma4_all_weeks(weekly: pd.DataFrame, weeks: list, start_idx: int) -> pd.DataFrame:
+    """4-week moving average (mean of the 4 weeks strictly before week t) for every
+    forecast week from start_idx on, calibration weeks included. Same definition as
+    baseline.py, which only covers the holdout."""
+    mat = weekly.pivot(index="sku", columns="wm_yr_wk", values="units").reindex(columns=weeks)
+    recs = []
+    for t in range(start_idx, len(weeks)):
+        recs.append(pd.DataFrame({"sku": mat.index, "wm_yr_wk": weeks[t],
+                                  "ma_4": mat.iloc[:, t - 4:t].mean(axis=1).values}))
+    return pd.concat(recs, ignore_index=True)
+
 # Columns we treat as categories (LightGBM handles them without one-hot encoding).
 CAT_COLS = ["sku", "dept", "abc_class"]
 
@@ -125,14 +137,21 @@ def main():
     print(f"Rolling LightGBM forecasts for {len(weeks) - fc_start} weeks "
           f"({cfg.CALIBRATION_WEEKS} calibration + {cfg.HOLDOUT_WEEKS} holdout)...")
     fc = rolling_forecasts(feat, fc_start)
+    # Operational (hybrid) forecast for all 52 weeks: needs the 4-week MA on calibration weeks too.
+    weekly = pd.read_parquet(cfg.PROCESSED / "weekly_sales.parquet")
+    fc = fc.merge(ma4_all_weeks(weekly, weeks, fc_start), on=["sku", "wm_yr_wk"], how="left")
+    fc = apply_hybrid(fc)
 
     # Attach the 4-week MA (and other baselines) for an apples-to-apples table.
     base = pd.read_parquet(cfg.PROCESSED / "baseline_forecasts.parquet")
     hold = fc[fc.wm_yr_wk.isin(weeks[hold_start:])].merge(
         base[["sku", "wm_yr_wk", "ma_4", "naive_last_week", "ma_13", "seasonal_naive_52"]],
-        on=["sku", "wm_yr_wk"], how="left",
+        on=["sku", "wm_yr_wk"], how="left", suffixes=("_check", ""),
     )
-    hold = apply_hybrid(hold)
+    # The MA computed here must equal baseline.py's MA on the holdout weeks.
+    if not np.allclose(hold["ma_4_check"], hold["ma_4"]):
+        raise RuntimeError("4-week MA mismatch between train_lgbm.py and baseline.py")
+    hold = apply_hybrid(hold.drop(columns=["ma_4_check", "hybrid"]))
     methods = ["hybrid", "lgbm", "ma_4", "naive_last_week", "ma_13", "seasonal_naive_52"]
     overall = score(hold, methods)
     by_abc = pd.concat(
@@ -151,15 +170,14 @@ def main():
     # weeks BEFORE the holdout, so the holdout does not set its own safety stock.
     cal_weeks = weeks[fc_start:hold_start]
     cal = fc[fc.wm_yr_wk.isin(cal_weeks)].copy()
-    # Attach MA4 on calibration weeks if needed, then use the operational forecast for sigma.
-    if "hybrid" not in cal.columns:
-        cal = apply_hybrid(cal)
+    # Safety stock uses the error of the operational (hybrid) forecast.
     cal["error"] = cal["hybrid"] - cal["actual"]
     sigma = (cal.groupby("sku", as_index=False)
                 .agg(n_cal_weeks=("error", "size"),
                      error_mean=("error", "mean"),
                      error_std=("error", "std"),
-                     actual_mean=("actual", "mean")))
+                     actual_mean=("actual", "mean"),
+                     abc_class=("abc_class", "first")))
     # If a SKU had almost no variation, std can be 0 or NaN; use a small floor later.
     sigma.to_csv(cfg.OUT_TABLES / "forecast_error_sigma.csv", index=False)
 
