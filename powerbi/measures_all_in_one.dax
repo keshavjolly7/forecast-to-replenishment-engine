@@ -1,0 +1,148 @@
+// measures_all_in_one.dax - the same 46 measures as measures.dax, written as one DAX query.
+// Alternative to pasting measures one at a time: open DAX query view in Power BI Desktop,
+// paste this whole file, click Run, then add the defined measures to the model
+// (Power BI offers "Update model: Add new measure" above each one). The EVALUATE at the end
+// is only there so the query runs; compare its output with powerbi/expected_values.csv.
+
+DEFINE
+    MEASURE '_Measures'[Demand Units] =
+        SUM ( fact_sim_weekly[demand] )
+
+    MEASURE '_Measures'[Sales Units] =
+        SUM ( fact_sim_weekly[sales] )
+
+    MEASURE '_Measures'[Lost Sales Units] =
+        SUM ( fact_sim_weekly[lost_sales] )
+
+    MEASURE '_Measures'[Fill Rate] =
+        DIVIDE ( [Sales Units], [Demand Units] )
+
+    MEASURE '_Measures'[SKU-Weeks] =
+        COUNTROWS ( fact_sim_weekly )
+
+    MEASURE '_Measures'[Inventory $ per SKU] =
+        DIVIDE ( SUM ( fact_sim_weekly[inventory_dollars_cost] ), [SKU-Weeks] )
+
+    MEASURE '_Measures'[Weeks In Scope] =
+        DISTINCTCOUNT ( fact_sim_weekly[wm_yr_wk] )
+
+    MEASURE '_Measures'[Inventory $ Total] =
+        DIVIDE ( SUM ( fact_sim_weekly[inventory_dollars_cost] ), [Weeks In Scope] )
+
+    MEASURE '_Measures'[Stockout SKU-Weeks] =
+        SUM ( fact_sim_weekly[stockout] )
+
+    MEASURE '_Measures'[Overstock SKU-Weeks] =
+        SUM ( fact_sim_weekly[overstock] )
+
+    MEASURE '_Measures'[Fill Rate (Spreadsheet)] =
+        CALCULATE ( [Fill Rate], dim_policy[policy] = "days_of_supply" )
+
+    MEASURE '_Measures'[Fill Rate (Statistical)] =
+        CALCULATE ( [Fill Rate], dim_policy[policy] = "statistical" )
+
+    MEASURE '_Measures'[Fill Rate Gain (pts)] =
+        ( [Fill Rate (Statistical)] - [Fill Rate (Spreadsheet)] ) * 100
+
+    MEASURE '_Measures'[Inventory $ per SKU (Spreadsheet)] =
+        CALCULATE ( [Inventory $ per SKU], dim_policy[policy] = "days_of_supply" )
+
+    MEASURE '_Measures'[Inventory $ per SKU (Statistical)] =
+        CALCULATE ( [Inventory $ per SKU], dim_policy[policy] = "statistical" )
+
+    MEASURE '_Measures'[Inventory $ Change %] =
+        DIVIDE ( [Inventory $ per SKU (Statistical)] - [Inventory $ per SKU (Spreadsheet)],
+                 [Inventory $ per SKU (Spreadsheet)] )
+
+    MEASURE '_Measures'[Inventory $ Total (Spreadsheet)] =
+        CALCULATE ( [Inventory $ Total], dim_policy[policy] = "days_of_supply" )
+
+    MEASURE '_Measures'[Inventory $ Total (Statistical)] =
+        CALCULATE ( [Inventory $ Total], dim_policy[policy] = "statistical" )
+
+    MEASURE '_Measures'[Stockout SKU-Weeks (Spreadsheet)] =
+        CALCULATE ( [Stockout SKU-Weeks], dim_policy[policy] = "days_of_supply" )
+
+    MEASURE '_Measures'[Stockout SKU-Weeks (Statistical)] =
+        CALCULATE ( [Stockout SKU-Weeks], dim_policy[policy] = "statistical" )
+
+    MEASURE '_Measures'[Stockout SKU-Weeks Avoided] =
+        [Stockout SKU-Weeks (Spreadsheet)] - [Stockout SKU-Weeks (Statistical)]
+
+    MEASURE '_Measures'[Overstock SKU-Weeks (Spreadsheet)] =
+        CALCULATE ( [Overstock SKU-Weeks], dim_policy[policy] = "days_of_supply" )
+
+    MEASURE '_Measures'[Overstock SKU-Weeks (Statistical)] =
+        CALCULATE ( [Overstock SKU-Weeks], dim_policy[policy] = "statistical" )
+
+    MEASURE '_Measures'[Actual Units] =
+        SUM ( fact_forecast[actual] )
+
+    MEASURE '_Measures'[Absolute Error Units] =
+        SUM ( fact_forecast[abs_error] )
+
+    MEASURE '_Measures'[WAPE] =
+        DIVIDE ( [Absolute Error Units], [Actual Units] )
+
+    MEASURE '_Measures'[WAPE (selected method)] =
+        IF ( HASONEVALUE ( dim_method[method] ), [WAPE], BLANK () )
+
+    MEASURE '_Measures'[Forecast Bias] =
+        DIVIDE ( SUM ( fact_forecast[error] ), [Actual Units] )
+
+    MEASURE '_Measures'[MAE (units per SKU-week)] =
+        DIVIDE ( [Absolute Error Units], COUNTROWS ( fact_forecast ) )
+
+    MEASURE '_Measures'[WAPE (4-week average baseline)] =
+        CALCULATE ( [WAPE], dim_method[method] = "ma_4" )
+
+    MEASURE '_Measures'[WAPE (LightGBM only)] =
+        CALCULATE ( [WAPE], dim_method[method] = "lgbm" )
+
+    MEASURE '_Measures'[WAPE (Operational hybrid)] =
+        CALCULATE ( [WAPE], dim_method[method] = "hybrid" )
+
+    MEASURE '_Measures'[WAPE Improvement vs Baseline (pts)] =
+        ( [WAPE (4-week average baseline)] - [WAPE (Operational hybrid)] ) * 100
+
+    MEASURE '_Measures'[Plan SKUs] =
+        COUNTROWS ( fact_replenishment_plan )
+
+    MEASURE '_Measures'[Auto-Approve SKUs] =
+        CALCULATE ( COUNTROWS ( fact_replenishment_plan ), fact_replenishment_plan[auto_approve] = 1 )
+
+    MEASURE '_Measures'[Needs Review SKUs] =
+        CALCULATE ( COUNTROWS ( fact_replenishment_plan ), fact_replenishment_plan[auto_approve] = 0 )
+
+    MEASURE '_Measures'[Auto-Approve Share] =
+        DIVIDE ( [Auto-Approve SKUs], [Plan SKUs] )
+
+    MEASURE '_Measures'[Stockout-Risk SKUs] =
+        SUM ( fact_replenishment_plan[stockout_risk] )
+
+    MEASURE '_Measures'[Overstock-Flag SKUs] =
+        SUM ( fact_replenishment_plan[overstock_flag] )
+
+    MEASURE '_Measures'[Recommended Order Units] =
+        SUM ( fact_replenishment_plan[order_qty] )
+
+    MEASURE '_Measures'[Recommended Order Cost] =
+        SUM ( fact_replenishment_plan[order_cost] )
+
+    MEASURE '_Measures'[Scenario Fill Rate] =
+        DIVIDE ( SUM ( fact_sensitivity[sales_units] ), SUM ( fact_sensitivity[demand_units] ) )
+
+    MEASURE '_Measures'[Scenario Inventory $ per SKU] =
+        AVERAGE ( fact_sensitivity[avg_inventory_dollars_cost_per_sku] )
+
+    MEASURE '_Measures'[Scenario Inventory $ Total] =
+        AVERAGE ( fact_sensitivity[avg_inventory_dollars_cost_store_total] )
+
+    MEASURE '_Measures'[Scenario Stockout SKU-Weeks] =
+        SUM ( fact_sensitivity[stockout_sku_weeks] )
+
+    MEASURE '_Measures'[Scenario Lost Sales Units] =
+        SUM ( fact_sensitivity[lost_sales_units] )
+
+EVALUATE
+    ROW ( "Fill Rate", [Fill Rate], "WAPE (hybrid)", [WAPE (Operational hybrid)], "Auto-Approve SKUs", [Auto-Approve SKUs] )

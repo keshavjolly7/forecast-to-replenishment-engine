@@ -1,6 +1,6 @@
 # Case study: ordering the right amount, with reasons
 
-*Forecast-to-Replenishment Engine · public Walmart M5 data · every number below comes from code in this repo (`outputs/tables/`).*
+*Forecast-to-Replenishment Engine · public Walmart M5 data · every number below comes from code in this repo (`outputs/tables/`). Author: Keshav Jolly.*
 
 ## The problem
 Replenishment planners must decide, for every item every week, how much to order. Order too little and the shelf is empty (lost sales); order too much and cash is tied up in stock that may not sell. A common spreadsheet shortcut is "days of supply": order up to N weeks of recent average demand. It uses one cover target for every item and ignores two things that matter: how uncertain each item's demand is, and how long the supplier takes to deliver.
@@ -10,9 +10,10 @@ Replenishment planners must decide, for every item every week, how much to order
 2. **Forecast:** baselines first (naive, moving averages, seasonal), then LightGBM. Forecasts are rolling one week ahead with no leakage. Because LightGBM lost to the 4-week average on slow items, the operational forecast uses LightGBM for fast and medium items and the 4-week average for slow ones. That rule was fixed on the 26 weeks *before* the holdout.
 3. **Inventory policy:** safety stock = z x forecast-error spread x square root of (lead time + review period); reorder point and order-up-to level follow from it. Costs, lead time and service level are labelled assumptions (`docs/assumptions.md`).
 4. **Test:** replay the 26 held-out weeks with actual demand, comparing this policy with a 3-weeks-of-supply spreadsheet rule on fill rate, inventory value and stockout weeks. Sensitivity runs vary lead time (1-3 weeks) and service level (90/95/98%).
-5. **Planner copilot:** an assistant that calls the tools above (at-risk list, explain an item, what-if, draft purchase order). It never calculates; a check rejects any answer containing a number the tools did not return. Tested on 21 questions (21 passed in no-key mode).
+5. **Planner copilot:** an assistant that calls the tools above (at-risk list, explain an item, what-if, draft purchase order). It never calculates; a check rejects any answer containing a number the tools did not return. Tested on 21 questions (21 passed in no-key mode); the optional LLM mode is untested with a live model.
+6. **Reporting:** a Streamlit app and a 4-page Power BI report (executive KPIs, item worklist, forecast accuracy, what-if), both reading the same result tables.
 
-## Results (default assumptions: lead time 1 week, 95% service level)
+## Results (default assumptions: lead time 1 week, 95% service level, unit cost = 70% of shelf price)
 | | Spreadsheet (3 weeks of supply) | Statistical policy |
 |---|---:|---:|
 | Fill rate | 95.4% | **96.9%** |
@@ -23,7 +24,7 @@ Replenishment planners must decide, for every item every week, how much to order
 | Overstock SKU-weeks | **245** | 458 |
 
 * **Forecast error (WAPE):** 4-week average 35.3%, LightGBM 33.5%, operational hybrid 33.0%.
-* **Lead time:** if lead time grows from 1 to 3 weeks and the spreadsheet rule still covers 3 weeks, its fill rate falls to 84.4% then 69.7%. The 95% statistical policy stays at 96.6% then 95.8%, while average inventory per SKU rises from $31.79 to $42.85 to $55.15. Protection is bought with inventory.
+* **Lead time:** if lead time grows from 1 to 2 to 3 weeks and the spreadsheet rule still covers 3 weeks, its fill rate falls from 95.4% to 84.4% then 69.7%. The 95% statistical policy stays at 96.6% then 95.8%, while average inventory per SKU rises from $31.79 to $42.85 to $55.15. Protection is bought with inventory.
 * **Auto-approve candidates:** 86 of 150 SKUs (57.3%) in the final week have no stockout or overstock flag. This is a rule-based share, not a measured approval rate.
 
 ## Trade-offs and limitations
@@ -32,6 +33,7 @@ Replenishment planners must decide, for every item every week, how much to order
 * **The spreadsheet rule is my version of a common rule**, not any company's actual practice, and I tested it only at 3 weeks of cover, so a tuned spreadsheet might close part of the gap.
 * **M5 has no costs, lead times or stock levels.** Cost = 70% of shelf price, lead time, service level and holding cost are assumptions; starting stock is simulated. Inventory dollars are per SKU unless stated.
 * **Zero sales may include days the item was out of stock**, so demand may be understated. LightGBM is worse than the 4-week average on slow items (class C WAPE 57.9% vs 52.4%).
+* **SKUs were chosen among items carried through the whole last year**, so discontinued items are not represented.
 * **Order quantities are continuous** (no pack sizes or minimums), and the final-week plan is a replay of held-out data, not a live feed.
 * **The copilot was not tested against a live LLM** (no key was used). The number check proves no number was invented, not that the wording is perfect.
 

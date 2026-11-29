@@ -10,9 +10,9 @@
 // (dim_sku, dim_abc, dim_calendar, dim_policy, dim_method, fact_forecast, fact_sim_weekly,
 // fact_replenishment_plan, fact_sensitivity). Relationships are listed in BUILD_GUIDE.md.
 //
-// STATUS: these measures were written without access to Power BI Desktop, so they have NOT been
-// executed in Power BI. Their logic is checked by powerbi/expected_values.csv, which holds the same
-// KPIs computed independently in pandas. Do the "check your numbers" step in the guide first.
+// STATUS: these measures were used to build the 4-page report (screenshots in powerbi/screenshots/);
+// its KPI values match powerbi/expected_values.csv, which holds the same KPIs computed
+// independently in pandas. Do the "check your numbers" step in the guide first.
 //
 // POLICY KEYS:  "days_of_supply" = spreadsheet rule (order up to 3 weeks of 4-week-average demand)
 //               "statistical"    = forecast + safety stock policy

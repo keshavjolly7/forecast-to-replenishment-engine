@@ -1,25 +1,24 @@
-# Assumptions (living document; every number here is an ASSUMPTION unless marked "from data")
+# Assumptions
 
-M5 contains unit sales, weekly shelf prices and a calendar. It does NOT contain inventory on hand, unit cost, supplier lead time, order costs or service targets. Everything below is chosen by us, labelled as such in the dashboard, and tested in a sensitivity run (Day 2). This is the "honest assumptions" rule from the Nov 21 portfolio plan.
+M5 contains unit sales, weekly shelf prices and a calendar. It does **not** contain inventory on hand, unit cost, supplier lead time, order costs or service targets. Everything below is an assumption chosen for this project unless it is marked "from data". Each value is set in `src/config.py` (or the file named), so it can be changed and the pipeline re-run.
 
-The plan's example starting point was lead time 7 days and holding cost 20% a year. We use 1 week (the same as 7 days, and it matches the weekly grain) and 20%.
-
-| # | Assumption | Value | Where set | Why this value | Sensitivity to run on Day 2 |
+| # | Assumption | Value | Where set | Why this value | Tested in the sensitivity run? |
 |---|---|---|---|---|---|
-| 1 | Supplier lead time | 1 week | `config.LEAD_TIME_WEEKS` | Typical store replenishment from a DC; matches the plan's 7-day example | **1, 2, 3 weeks** (the "what if lead time doubles" demo) |
-| 2 | Review period | 1 week (order every week) | `config.REVIEW_PERIOD_WEEKS` | Matches Walmart-week data grain | 1 week in the demo; 2 weeks only if ahead of schedule |
-| 3 | Target service level | 95% | `config.SERVICE_LEVEL` | Common grocery target | **90, 95, 98%** |
-| 4 | Unit cost | 70% of shelf price | `config.UNIT_COST_PCT_OF_PRICE` | Rough grocery margin; no cost data | 60% and 80% (for inventory $ only; fill rate will not change) |
-| 5 | Holding cost | 20% of unit cost per year | `config.HOLDING_COST_PCT` | Common textbook range 15-30%; same as the plan's example | 15, 20, 30% |
-| 6 | Zero sales = zero demand | Treated as true demand | (none) | We cannot see stockouts in M5. Real demand on stockout days is under-recorded ("censored demand"), so forecasts may be slightly low | Mention as a limitation; do not invent a correction |
-| 7 | Not-carried weeks | Weeks with no shelf price are excluded from SKU eligibility | `prepare_data.select_skus` | Missing price means item not on sale, not "demand = 0" | none |
-| 8 | Starting inventory in simulation | Order-up-to level at first holdout week | Day 2 | Avoids a fake stockout in week 1 | none |
-| 9 | Demand realised in simulation | Actual holdout sales | Day 2 | Best available proxy | none |
-| 10 | Spreadsheet policy (the baseline to beat) | Order up to 3 weeks of 4-week moving-average demand; no statistical safety stock | Day 2 `simulate.py` | This is the "days-of-supply" method a planner runs in Excel | Cover target 2 / 3 / 4 weeks if ahead of schedule |
-| 11 | Auto-approve rule (MVP, no real testers yet) | An order is an auto-approve *candidate* if it has no stockout or overstock flag; otherwise it needs review | Day 2 flags | Stands in for the north-star metric ("share of orders approved without edits") until 3-5 planners test the tool after Nov 29 | Thresholds in config (weeks of cover, value cutoff) |
+| 1 | Supplier lead time | 1 week | `config.LEAD_TIME_WEEKS` | Typical store replenishment from a distribution centre; matches the weekly data grain | **Yes: 1, 2 and 3 weeks** |
+| 2 | Review period | 1 week (order every week) | `config.REVIEW_PERIOD_WEEKS` | Matches the Walmart-week data grain | No |
+| 3 | Target service level | 95% | `config.SERVICE_LEVEL` | A common grocery target | **Yes: 90, 95 and 98%** |
+| 4 | Unit cost | **70% of shelf price** | `config.UNIT_COST_PCT_OF_PRICE` | Rough grocery margin; M5 has no costs | No. It scales every inventory-dollar figure by the same factor, so it does not change fill rate or the % change in inventory dollars between policies |
+| 5 | Holding cost | 20% of unit cost per year | `config.HOLDING_COST_PCT` | Common textbook range 15-30% | No. Reported in `simulation_results.csv` only; no decision uses it |
+| 6 | Zero sales = zero demand | Treated as true demand | (none) | M5 does not show stockouts, so demand on out-of-stock days is under-recorded ("censored demand") and forecasts may be slightly low | Listed as a limitation; no correction applied |
+| 7 | Weeks with no shelf price | Treated as "not carried", not as zero demand, when choosing SKUs | `prepare_data.select_skus` | A missing price means the item was not on sale | No |
+| 8 | Starting inventory in the simulation | Each policy starts at its own order-up-to level in the first holdout week | `simulate.py` | Avoids an artificial stockout in week 1 | No |
+| 9 | Demand in the simulation | Actual holdout sales | `simulate.py` | Best available proxy | No |
+| 10 | Spreadsheet policy (the baseline to beat) | Order up to 3 weeks of 4-week moving-average demand; no statistical safety stock | `config.DOS_COVER_WEEKS`, `simulate.py` | The "days-of-supply" method a planner often runs in Excel | Lead time 1-3 weeks only; the 3-week cover target itself was not varied |
+| 11 | Overstock flag | End-of-week stock above 6 weeks of forecast | `config.OVERSTOCK_COVER_WEEKS` | A simple, visible threshold | No |
+| 12 | Auto-approve rule | An order is an auto-approve *candidate* if it has no stockout-risk or overstock flag; otherwise it needs review | `simulate.py` | Stands in for "share of orders a planner approves unchanged" until real planners test the tool | No. It is a rule-based share, not a measured approval rate |
 
 From data (not assumptions): weekly units, shelf prices, calendar events, SNAP days.
 
-## Headline results these assumptions affect
-1. Fill rate and average inventory dollars vs the spreadsheet policy (must report even if the statistical policy does not win).
-2. Share of orders that are auto-approve candidates under rule 11 (a rule-based proxy, not a measured planner approval rate).
+## Units used in the results
+* **Inventory $** is average end-of-week inventory valued at cost (assumption 4). Unless a figure says "store total", it is an **average per SKU** over the 150 SKUs and 26 weeks. The store total is 150 times the per-SKU figure.
+* **Fill rate** = units sold / units demanded over the 26 held-out weeks.

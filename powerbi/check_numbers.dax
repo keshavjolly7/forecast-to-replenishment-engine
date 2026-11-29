@@ -1,0 +1,27 @@
+// Paste into DAX query view and click Run. Compare with powerbi/expected_values.csv.
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_policy[policy],
+    "Fill Rate", [Fill Rate],
+    "Inventory $ per SKU", [Inventory $ per SKU],
+    "Inventory $ Total", [Inventory $ Total],
+    "Stockout SKU-Weeks", [Stockout SKU-Weeks],
+    "Overstock SKU-Weeks", [Overstock SKU-Weeks],
+    "Lost Sales Units", [Lost Sales Units]
+)
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_method[method],
+    "WAPE", [WAPE],
+    "Forecast Bias", [Forecast Bias],
+    "MAE", [MAE (units per SKU-week)]
+)
+
+EVALUATE
+ROW (
+    "Auto-Approve SKUs", [Auto-Approve SKUs],
+    "Auto-Approve Share", [Auto-Approve Share],
+    "Stockout-Risk SKUs", [Stockout-Risk SKUs],
+    "Recommended Order Cost", [Recommended Order Cost]
+)

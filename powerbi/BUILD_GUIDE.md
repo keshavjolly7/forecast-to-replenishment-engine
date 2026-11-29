@@ -1,21 +1,23 @@
 # Power BI build guide (Windows, Power BI Desktop)
 
-**Read this first (honest status).** Power BI Desktop is a Windows application and I could not run it where this was prepared, so **the `.pbix` report is not included and the DAX measures have not been executed inside Power BI.** What is included and tested:
+**Status.** The 4-page report described here was built in Power BI Desktop from these files; screenshots are in `powerbi/screenshots/`. The KPI values on its pages match `expected_values.csv`. The `.pbix` itself is not in the repository because it embeds the M5-derived tables (see the data note at the end).
 
 | File | What it is | How it was checked |
 |---|---|---|
-| `powerbi/data/*.csv` (9 files) | Star-schema tables ready to load | `python tests/test_powerbi_export.py`: keys unique, every key resolves, KPIs recomputed from these files equal the project's own result tables |
-| `powerbi/measures.dax` | 46 measures to paste in | Reference/parenthesis lint only. **Not run in Power BI** |
+| `powerbi/data/*.csv` (9 files, rebuilt locally by `python src/run_all.py`) | Star-schema tables ready to load | `python tests/test_powerbi_export.py`: keys unique, every key resolves, KPIs recomputed from these files equal the project's own result tables |
+| `powerbi/measures.dax` | 46 measures to paste in one at a time | Used in the report; values match `expected_values.csv` |
+| `powerbi/measures_all_in_one.dax` | The same 46 measures as one DAX query (alternative to pasting one by one) | Paste into DAX query view, Run, then add the measures to the model |
+| `powerbi/check_numbers.dax` | A DAX query that prints the key KPIs | Compare its output with `expected_values.csv` |
 | `powerbi/expected_values.csv` | The same KPIs computed independently in pandas | Use it in Step 5 to prove your measures are right |
-| `outputs/figures/04-07_*.png` | Static previews of the four pages | Drawn from the same CSVs; use as the target to match |
+| `outputs/figures/04-07_*.png` | Static previews of the four pages drawn in Python | Same CSVs; a target to match |
 
 Expect 2-3 hours for a first build. If a measure returns a different number from `expected_values.csv`, trust the CSV and fix the measure (Step 5).
 
 ## Step 0. Install
 Power BI Desktop is free: Microsoft Store > "Power BI Desktop" (or microsoft.com/power-bi). You do not need a Pro licence for anything in this guide. Do not click "Publish": publishing needs a work/school account, and see the data note at the end.
 
-## Step 1. Refresh the data (optional) and load it
-From the project root: `python src/powerbi_export.py` regenerates all CSVs from the result tables (only needed if you re-ran the model).
+## Step 1. Build the data and load it
+The CSVs are not in the repository (M5 data terms). From the project root, with the raw files in `data/raw/`, run `python src/run_all.py`; it writes all nine files to `powerbi/data/`.
 
 In Power BI Desktop: **Home > Get data > Text/CSV**, open each file in `powerbi\data\`, and choose **Transform Data** (not Load). Do this for all nine files. Then in Power Query:
 * `dim_calendar`: set `week_start`, `week_end`, `month_start` to **Date**; `wm_yr_wk`, `week_index`, `year`, `holdout_week_number` to **Whole number**.
@@ -103,13 +105,13 @@ Question: *what happens when supplier lead time or the service target changes?*
 * Takeaway line (check it against the table before keeping it): the spreadsheet rule's fill rate falls from 95.4% to 84.4% to 69.7% as lead time goes 1 to 2 to 3 weeks, while the 95% statistical policy stays between 95.8% and 96.9%, at the cost of holding more inventory dollars per SKU ($31.79 to $55.15).
 
 ## Step 7. Finish
-* **File > Save as** `powerbi/replenishment_report.pbix`.
-* Take screenshots of each page into `powerbi/screenshots/` (Windows+Shift+S). The PNG previews in `outputs/figures/` are not a substitute for these once you have them.
-* **File > Export > PDF** for a shareable copy.
+* **File > Save as** `powerbi/replenishment_report.pbix` (git-ignored: it embeds the data).
+* Take screenshots of each page into `powerbi/screenshots/` (Windows+Shift+S).
+* **File > Export > PDF** if you want a copy to share privately (`powerbi/*.pdf` is git-ignored too).
 * If a relationship or measure misbehaves, check the table in Step 2 first.
 
 ## Data note before sharing anything public
-The data is derived from the M5 (Walmart) competition files, whose Kaggle rules limit use to research / non-commercial purposes and restrict redistribution. See `data/README.md`. A private `.pbix` and screenshots are fine; before publishing a `.pbix` or the CSVs on the public web, re-read the rules at the link in `data/README.md`, and if in doubt share screenshots only.
+The CSVs and the `.pbix` contain data derived from the M5 (Walmart) competition files. The Kaggle rules allow non-commercial use only and do not allow redistributing the data (see `data/README.md`). Keep the CSVs and the `.pbix` private; share screenshots. Do not click "Publish".
 
 ## Refreshing after a model change
-Re-run `python src/simulate.py`, `python src/powerbi_export.py`, `python src/key_visuals.py`, then in Power BI **Home > Refresh**. If you move the project folder: **Transform data > Data source settings > Change source** for each CSV.
+Re-run `python src/run_all.py` (or just `simulate.py`, `powerbi_export.py`, `key_visuals.py`), then in Power BI **Home > Refresh**. If you move the project folder: **Transform data > Data source settings > Change source** for each CSV.

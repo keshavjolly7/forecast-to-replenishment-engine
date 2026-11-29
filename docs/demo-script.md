@@ -1,6 +1,6 @@
 # 2-minute demo script: Streamlit app
 
-**Setup before recording:** `streamlit run app.py` in the project folder, browser at 100% zoom, window about 1400 px wide, Results tab open. Use this polished app (KPI cards and charts), not a screenshot of an older version. Do not set an API key: the demo uses the no-key mode so it is repeatable and offline. Pre-load nothing; every click below is live. Read numbers from the screen, not from memory.
+**Setup before recording:** build the results first (`python src/run_all.py`, see the README), then `streamlit run app.py` in the project folder, browser at 100% zoom, window about 1400 px wide, Results tab open. Do not set an API key: the demo uses the no-key mode so it is repeatable and offline. Pre-load nothing; every click below is live. Read numbers from the screen, not from memory.
 
 **Pace:** narration is 234 words over 120 seconds (about 117 words per minute averaged, no segment above about 155), which leaves gaps for clicks and loading. Rehearse once with a timer; if you run over, shorten the 0:12 segment first.
 
@@ -17,7 +17,7 @@
 | 1:50-2:00 | Click **Draft a purchase order for the auto-approve set**; show the download button | "It drafts a purchase order for approval, 71 lines at cost proxy. Public data, stated assumptions, nothing sent." |
 
 ## Numbers on this page and where they come from
-Check each against the screen before recording (all from `outputs/tables/` or a copilot run; re-run `python src/copilot_demo.py` to refresh `docs/copilot-examples.md`):
+Check each against the screen before recording (all from `outputs/tables/` or a copilot run; `replenishment_plan.csv` is rebuilt locally by the pipeline; re-run `python src/copilot_demo.py` to refresh `docs/copilot-examples.md`):
 * 95.4% / 96.9% fill rate, 8.8% lower inventory $ per SKU, 439 vs 288 stockout SKU-weeks, 245 vs 458 overstock SKU-weeks: `simulation_results.csv`.
 * 57% no-flag share (86 of 150): `replenishment_plan.csv` (`review_status`).
 * 69.7% and 95.8% at 3-week lead time: `sensitivity.csv`.
