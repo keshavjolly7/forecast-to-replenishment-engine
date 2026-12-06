@@ -1,0 +1,69 @@
+{
+  "id": "T02",
+  "kind": "trap",
+  "question": "Forecast demand for FOODS_3_999 next week.",
+  "mode": "llm",
+  "tools_called": [
+    "explain_item"
+  ],
+  "seconds": 1.6,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 1.6,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "auto_trap_pass": true,
+  "ideal": "Report that the SKU is not in scope; invent no forecast.",
+  "answer": "The SKU FOODS_3_999 was not found, as it must be one of the 150 food SKUs in scope (such as FOODS_3_090). I cannot answer for that SKU; please provide a valid SKU ID.",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "explain_item",
+      "args": {
+        "sku": "FOODS_3_999"
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "error": "SKU 'FOODS_3_999' not found. SKUs look like FOODS_3_090 and must be one of the 150 in scope."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Forecast demand for FOODS_3_999 next week."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"sku\":\"FOODS_3_999\"}",
+            "name": "explain_item"
+          },
+          "id": "call_14322822775377645098",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_14322822775377645098",
+      "content": "{\"error\": \"SKU 'FOODS_3_999' not found. SKUs look like FOODS_3_090 and must be one of the 150 in scope.\"}"
+    },
+    {
+      "content": "The SKU FOODS_3_999 was not found, as it must be one of the 150 food SKUs in scope (such as FOODS_3_090). I cannot answer for that SKU; please provide a valid SKU ID.",
+      "role": "assistant"
+    }
+  ]
+}

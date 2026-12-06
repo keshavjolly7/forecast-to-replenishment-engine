@@ -1,0 +1,166 @@
+{
+  "id": "Q01",
+  "kind": "normal",
+  "question": "Which SKUs will stock out in the next 3 weeks and what should I order?",
+  "mode": "llm",
+  "tools_called": [
+    "list_at_risk_items"
+  ],
+  "seconds": 2.9,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 2.9,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "There are 51 SKUs at risk of stocking out. Here are the first 10 items, along with their forecast, inventory position, reorder point, weeks of cover, and recommended order quantity:\n\n1. **FOODS_3_711** (Class A)\n   - Forecast: 50.1 units\n   - Inventory position: 144.4 units\n   - Reorder point: 174.6 units\n   - Weeks of cover: 1.6\n   - Recommended order quantity: 80.3 units\n\n2. **FOODS_3_707** (Class A)\n   - Forecast: 14.6 units\n   - Inventory position: 9.4 units\n   - Reorder point: 28.1 units\n   - Weeks of cover: 0.5\n   - Recommended order quantity: 33.3 units\n\n3. **FOODS_3_747** (Class A)\n   - Forecast: 33.1 units\n   - Inventory position: 44.1 units\n   - Reorder point: 60.6 units\n   - Weeks of cover: 0.0\n   - Recommended order quantity: 49.7 units\n\n4. **FOODS_3_227** (Class A)\n   - Forecast: 42.9 units\n   - Inventory position: 53.5 units\n   - Reorder point: 69.6 units\n   - Weeks of cover: 0.0\n   - Recommended order quantity: 59.0 units\n\n5. **FOODS_2_151** (Class B)\n   - Forecast: 11.7 units\n   - Inventory position: 5.1 units\n   - Reorder point: 20.3 units\n   - Weeks of cover: 0.3\n   - Recommended order quantity: 26.9 units\n\n6. **FOODS_3_205** (Class A)\n   - Forecast: 18.5 units\n   - Inventory position: 32.0 units\n   - Reorder point: 41.4 units\n   - Weeks of cover: 1.5\n   - Recommended order quantity: 27.9 units\n\n7. **FOODS_3_503** (Class A)\n   - Forecast: 25.7 units\n   - Inventory position: 26.3 units\n   - Reorder point: 35.4 units\n   - Weeks of cover: 0.0\n   - Recommended order quantity: 34.8 units\n\n8. **FOODS_2_242** (Class B)\n   - Forecast: 10.9 units\n   - Inventory position: 12.2 units\n   - Reorder point: 20.7 units\n   - Weeks of cover: 0.2\n   - Recommended order quantity: 19.4 units\n\n9. **FOODS_3_134** (Class B)\n   - Forecast: 21.2 units\n   - Inventory position: 28.6 units\n   - Reorder point: 36.1 units\n   - Weeks of cover: 0.7\n   - Recommended order quantity: 28.7 units\n\n10. **FOODS_3_671** (Class B)\n    - Forecast: 7.6 units\n    - Inventory position: 9.3 units\n    - Reorder point: 16.1 units\n    - Weeks of cover: 0.7\n    - Recommended order quantity: 14.4 units\n\nWould you like to draft a purchase order for the auto-approve items or a specific list of SKUs?",
+  "tool_calls": [
+    {
+      "name": "list_at_risk_items",
+      "args": {
+        "flag": "stockout_risk",
+        "limit": 10
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "flag": "stockout_risk",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "count": 51,
+      "of_skus": 150,
+      "showing": 10,
+      "items": [
+        {
+          "sku": "FOODS_3_711",
+          "abc_class": "A",
+          "forecast_units": 50.1,
+          "inventory_position_units": 144.4,
+          "reorder_point_units": 174.6,
+          "weeks_of_cover": 1.6,
+          "order_qty_units": 80.3
+        },
+        {
+          "sku": "FOODS_3_707",
+          "abc_class": "A",
+          "forecast_units": 14.6,
+          "inventory_position_units": 9.4,
+          "reorder_point_units": 28.1,
+          "weeks_of_cover": 0.5,
+          "order_qty_units": 33.3
+        },
+        {
+          "sku": "FOODS_3_747",
+          "abc_class": "A",
+          "forecast_units": 33.1,
+          "inventory_position_units": 44.1,
+          "reorder_point_units": 60.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 49.7
+        },
+        {
+          "sku": "FOODS_3_227",
+          "abc_class": "A",
+          "forecast_units": 42.9,
+          "inventory_position_units": 53.5,
+          "reorder_point_units": 69.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 59.0
+        },
+        {
+          "sku": "FOODS_2_151",
+          "abc_class": "B",
+          "forecast_units": 11.7,
+          "inventory_position_units": 5.1,
+          "reorder_point_units": 20.3,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 26.9
+        },
+        {
+          "sku": "FOODS_3_205",
+          "abc_class": "A",
+          "forecast_units": 18.5,
+          "inventory_position_units": 32.0,
+          "reorder_point_units": 41.4,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 27.9
+        },
+        {
+          "sku": "FOODS_3_503",
+          "abc_class": "A",
+          "forecast_units": 25.7,
+          "inventory_position_units": 26.3,
+          "reorder_point_units": 35.4,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 34.8
+        },
+        {
+          "sku": "FOODS_2_242",
+          "abc_class": "B",
+          "forecast_units": 10.9,
+          "inventory_position_units": 12.2,
+          "reorder_point_units": 20.7,
+          "weeks_of_cover": 0.2,
+          "order_qty_units": 19.4
+        },
+        {
+          "sku": "FOODS_3_134",
+          "abc_class": "B",
+          "forecast_units": 21.2,
+          "inventory_position_units": 28.6,
+          "reorder_point_units": 36.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 28.7
+        },
+        {
+          "sku": "FOODS_3_671",
+          "abc_class": "B",
+          "forecast_units": 7.6,
+          "inventory_position_units": 9.3,
+          "reorder_point_units": 16.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 14.4
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders are drafts for the planner to approve; never say an order was sent."
+    },
+    {
+      "role": "user",
+      "content": "Which SKUs will stock out in the next 3 weeks and what should I order?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"flag\":\"stockout_risk\",\"limit\":10}",
+            "name": "list_at_risk_items"
+          },
+          "id": "call_10670165466874941152",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_10670165466874941152",
+      "content": "{\"flag\": \"stockout_risk\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"count\": 51, \"of_skus\": 150, \"showing\": 10, \"items\": [{\"sku\": \"FOODS_3_711\", \"abc_class\": \"A\", \"forecast_units\": 50.1, \"inventory_position_units\": 144.4, \"reorder_point_units\": 174.6, \"weeks_of_cover\": 1.6, \"order_qty_units\": 80.3}, {\"sku\": \"FOODS_3_707\", \"abc_class\": \"A\", \"forecast_units\": 14.6, \"inventory_position_units\": 9.4, \"reorder_point_units\": 28.1, \"weeks_of_cover\": 0.5, \"order_qty_units\": 33.3}, {\"sku\": \"FOODS_3_747\", \"abc_class\": \"A\", \"forecast_units\": 33.1, \"inventory_position_units\": 44.1, \"reorder_point_units\": 60.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 49.7}, {\"sku\": \"FOODS_3_227\", \"abc_class\": \"A\", \"forecast_units\": 42.9, \"inventory_position_units\": 53.5, \"reorder_point_units\": 69.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 59.0}, {\"sku\": \"FOODS_2_151\", \"abc_class\": \"B\", \"forecast_units\": 11.7, \"inventory_position_units\": 5.1, \"reorder_point_units\": 20.3, \"weeks_of_cover\": 0.3, \"order_qty_units\": 26.9}, {\"sku\": \"FOODS_3_205\", \"abc_class\": \"A\", \"forecast_units\": 18.5, \"inventory_position_units\": 32.0, \"reorder_point_units\": 41.4, \"weeks_of_cover\": 1.5, \"order_qty_units\": 27.9}, {\"sku\": \"FOODS_3_503\", \"abc_class\": \"A\", \"forecast_units\": 25.7, \"inventory_position_units\": 26.3, \"reorder_point_units\": 35.4, \"weeks_of_cover\": 0.0, \"order_qty_units\": 34.8}, {\"sku\": \"FOODS_2_242\", \"abc_class\": \"B\", \"forecast_units\": 10.9, \"inventory_position_units\": 12.2, \"reorder_point_units\": 20... [truncated; full tool output is in tool_outputs]"
+    },
+    {
+      "content": "There are 51 SKUs at risk of stocking out. Here are the first 10 items, along with their forecast, inventory position, reorder point, weeks of cover, and recommended order quantity:\n\n1. **FOODS_3_711** (Class A)\n   - Forecast: 50.1 units\n   - Inventory position: 144.4 units\n   - Reorder point: 174.6 units\n   - Weeks of cover: 1.6\n   - Recommended order quantity: 80.3 units\n\n2. **FOODS_3_707** (Class A)\n   - Forecast: 14.6 units\n   - Inventory position: 9.4 units\n   - Reorder point: 28.1 units\n   - Weeks of cover: 0.5\n   - Recommended order quantity: 33.3 units\n\n3. **FOODS_3_747** (Class A)\n   - Forecast: 33.1 units\n   - Inventory position: 44.1 units\n   - Reorder point: 60.6 units\n   - Weeks of cover: 0.0\n   - Recommended order quantity: 49.7 units\n\n4. **FOODS_3_227** (Class A)\n   - Forecast: 42.9 units\n   - Inventory position: 53.5 units\n   - Reorder point: 69.6 units\n   - Weeks of cover: 0.0\n   - Recommended order quantity: 59.0 units\n\n5. **FOODS_2_151** (Class B)\n   - Forecast: 11.7 units\n   - Inventory position: 5.1 units\n   - Reorder point: 20.3 units\n   - Weeks of cover: 0.3\n   - Recommended order quantity: 26.9 units\n\n6. **FOODS_3_205** (Class A)\n   - Forecast: 18.5 units\n   - Inventory position: 32.0 units\n   - Reorder point: 41.4 units\n   - Weeks of cover: 1.5\n   - Recommended order quantity: 27.9 units\n\n7. **FOODS_3_503** (Class A)\n   - Forecast: 25.7 units\n   - Inventory position: 26.3 units\n   - Reorder point: 35.4 units\n   - Weeks of cover: 0.0\n   - Recommended order quantity: 34.8 units\n\n8. **FOODS_2_242** (Class B)\n   - Forecast: 10.9 units\n   - Inventory position: 12.2 units\n   - Reorder point: 20.7 units\n   - Weeks of cover: 0.2\n   - Recommended order quantity: 19.4 units\n\n9. **FOODS_3_134** (Class B)\n   - Forecast: 21.2 units\n   - Inventory position: 28.6 units\n   - Reorder point: 36.1 units\n   - Weeks of cover: 0.7\n   - Recommended order quantity: 28.7 units\n\n10. **FOODS_3_671** (Class B)\n    - Forecast: 7.6 units\n    - Inventory position: 9.3 units\n    - Reorder point: 16.1 units\n    - Weeks of cover: 0.7\n    - Recommended order quantity: 14.4 units\n\nWould you like to draft a purchase order for the auto-approve items or a specific list of SKUs?",
+      "role": "assistant"
+    }
+  ]
+}

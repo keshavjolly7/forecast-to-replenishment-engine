@@ -7,11 +7,12 @@ Mode selection
   mode="deterministic" forces the no-key path; mode="llm" requires a key.
 
 Every answer, in both modes, passes the output guard (grounding.py) before it is shown.
-In LLM mode, if the answer contains a number no tool returned, the model gets ONE chance to
-rewrite; if it still fails, we fall back to the deterministic answer and say so. An LLM or
-network error also falls back (with the reason). The deterministic answer is guarded too: if it
-contained an untraceable number it is BLOCKED (replaced by a fixed, number-free message) and the
-failing numbers are logged and listed in grounding["ungrounded"] and notes.
+In LLM mode, if the answer is blank/unusable or contains a number no tool returned, the model
+gets ONE chance to rewrite; if it still fails, we fall back to the deterministic answer and
+say so. An LLM or network error also falls back (with the reason). The deterministic answer is
+guarded too: if it contained an untraceable number it is BLOCKED (replaced by a fixed,
+number-free message) and the failing numbers are logged and listed in grounding["ungrounded"]
+and notes.
 
 Returns a dict: answer, mode, tool_calls, tool_outputs, grounding, notes.
 """
@@ -57,16 +58,23 @@ def answer(question: str, mode: str = "auto", po_dir=None) -> dict:
         try:
             text = sess.ask(question)
             g = check_grounding(text, sess.outputs, question)
-            if not g["ok"]:
+            if llm.is_unusable_answer(text):
+                notes.append("First LLM answer was blank or unusable. Asked to rewrite.")
+                text = sess.ask(llm.BLANK_REWRITE_PROMPT)
+                g = check_grounding(text, sess.outputs, question)
+            elif not g["ok"]:
                 notes.append(f"First LLM answer had numbers not in tool output: {g['ungrounded']}. Asked to rewrite.")
                 text = sess.ask("Some numbers in your answer were not returned by any tool: "
                                 f"{g['ungrounded']}. Rewrite the answer using only numbers copied exactly from tool results. "
                                 "If a number is not available, say so.")
                 g = check_grounding(text, sess.outputs, question)
-            if g["ok"]:
+            if not llm.is_unusable_answer(text) and g["ok"]:
                 return {"answer": text, "mode": "llm", "tool_calls": sess.calls, "tool_outputs": sess.outputs,
                         "grounding": {**g, "blocked": False}, "notes": notes}
-            notes.append(f"LLM answer still ungrounded ({g['ungrounded']}); showing the deterministic answer instead.")
+            if llm.is_unusable_answer(text):
+                notes.append("LLM answer was still blank or unusable; showing the deterministic answer instead.")
+            else:
+                notes.append(f"LLM answer still ungrounded ({g['ungrounded']}); showing the deterministic answer instead.")
         except llm.LLMError as e:
             notes.append(f"LLM call failed ({e}); showing the deterministic answer instead.")
         res = _deterministic(question, po_dir)

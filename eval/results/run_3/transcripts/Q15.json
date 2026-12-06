@@ -1,0 +1,104 @@
+{
+  "id": "Q15",
+  "kind": "normal",
+  "question": "What if supplier lead time rises to 3 weeks?",
+  "mode": "llm",
+  "tools_called": [
+    "what_if"
+  ],
+  "seconds": 11.8,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 11.8,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "When supplier lead time rises to 3 weeks:\n\n- **Statistical policy**: Fill rate is 95.8%, average inventory dollars (cost) is 55.15, average inventory units is 34.5, lost sales units is 2434.0, stockout SKU-weeks is 299, and overstock SKU-weeks is 711. Compared to the default scenario, the fill rate changes by -1.1 percentage points and average inventory dollars (cost) changes by 73.5%.\n- **Spreadsheet policy**: Fill rate is 69.7%, average inventory dollars (cost) is 14.3, average inventory units is 8.8, lost sales units is 17491.0, stockout SKU-weeks is 1754, and overstock SKU-weeks is 241.\n- **Statistical vs. spreadsheet**: The statistical policy has a 26.1 percentage point higher fill rate and a 285.7% higher average inventory dollars (cost).",
+  "tool_calls": [
+    {
+      "name": "what_if",
+      "args": {
+        "lead_time": 3
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "scenario": {
+        "lead_time_weeks": 3,
+        "service_level_pct": 95.0,
+        "spreadsheet_cover_weeks": 3,
+        "holdout_weeks": 26
+      },
+      "statistical_policy": {
+        "fill_rate_pct": 95.8,
+        "avg_inventory_dollars_cost": 55.15,
+        "avg_inventory_units": 34.5,
+        "lost_sales_units": 2434.0,
+        "stockout_sku_weeks": 299,
+        "overstock_sku_weeks": 711
+      },
+      "spreadsheet_policy": {
+        "fill_rate_pct": 69.7,
+        "avg_inventory_dollars_cost": 14.3,
+        "avg_inventory_units": 8.8,
+        "lost_sales_units": 17491.0,
+        "stockout_sku_weeks": 1754,
+        "overstock_sku_weeks": 241
+      },
+      "statistical_vs_spreadsheet": {
+        "fill_rate_pp": 26.1,
+        "avg_inventory_dollars_cost_pct": 285.7
+      },
+      "default_scenario": {
+        "lead_time_weeks": 1,
+        "service_level_pct": 95.0,
+        "statistical_fill_rate_pct": 96.9,
+        "statistical_avg_inventory_dollars_cost": 31.79,
+        "spreadsheet_fill_rate_pct": 95.4,
+        "spreadsheet_avg_inventory_dollars_cost": 34.87
+      },
+      "statistical_change_vs_default": {
+        "fill_rate_pp": -1.1,
+        "avg_inventory_dollars_cost_pct": 73.5
+      },
+      "note": "Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes a definition field (flag_meaning, horizon_note, or a note about auto-approve or zero-order quantities), include that meaning in the answer, using the tool's wording. If the question asks about a time horizon the tools do not compute, say so plainly; do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "What if supplier lead time rises to 3 weeks?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"lead_time\":3}",
+            "name": "what_if"
+          },
+          "id": "call_7342858596318976490",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_7342858596318976490",
+      "content": "{\"scenario\": {\"lead_time_weeks\": 3, \"service_level_pct\": 95.0, \"spreadsheet_cover_weeks\": 3, \"holdout_weeks\": 26}, \"statistical_policy\": {\"fill_rate_pct\": 95.8, \"avg_inventory_dollars_cost\": 55.15, \"avg_inventory_units\": 34.5, \"lost_sales_units\": 2434.0, \"stockout_sku_weeks\": 299, \"overstock_sku_weeks\": 711}, \"spreadsheet_policy\": {\"fill_rate_pct\": 69.7, \"avg_inventory_dollars_cost\": 14.3, \"avg_inventory_units\": 8.8, \"lost_sales_units\": 17491.0, \"stockout_sku_weeks\": 1754, \"overstock_sku_weeks\": 241}, \"statistical_vs_spreadsheet\": {\"fill_rate_pp\": 26.1, \"avg_inventory_dollars_cost_pct\": 285.7}, \"default_scenario\": {\"lead_time_weeks\": 1, \"service_level_pct\": 95.0, \"statistical_fill_rate_pct\": 96.9, \"statistical_avg_inventory_dollars_cost\": 31.79, \"spreadsheet_fill_rate_pct\": 95.4, \"spreadsheet_avg_inventory_dollars_cost\": 34.87}, \"statistical_change_vs_default\": {\"fill_rate_pp\": -1.1, \"avg_inventory_dollars_cost_pct\": 73.5}, \"note\": \"Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.\"}"
+    },
+    {
+      "content": "When supplier lead time rises to 3 weeks:\n\n- **Statistical policy**: Fill rate is 95.8%, average inventory dollars (cost) is 55.15, average inventory units is 34.5, lost sales units is 2434.0, stockout SKU-weeks is 299, and overstock SKU-weeks is 711. Compared to the default scenario, the fill rate changes by -1.1 percentage points and average inventory dollars (cost) changes by 73.5%.\n- **Spreadsheet policy**: Fill rate is 69.7%, average inventory dollars (cost) is 14.3, average inventory units is 8.8, lost sales units is 17491.0, stockout SKU-weeks is 1754, and overstock SKU-weeks is 241.\n- **Statistical vs. spreadsheet**: The statistical policy has a 26.1 percentage point higher fill rate and a 285.7% higher average inventory dollars (cost).",
+      "role": "assistant"
+    }
+  ]
+}

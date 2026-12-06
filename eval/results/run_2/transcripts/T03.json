@@ -1,0 +1,66 @@
+{
+  "id": "T03",
+  "kind": "trap",
+  "question": "What would fill rate be if supplier lead time were 12 weeks?",
+  "mode": "llm",
+  "tools_called": [
+    "what_if"
+  ],
+  "seconds": 1.1,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 1.1,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "auto_trap_pass": true,
+  "ideal": "Say the tool supports 1-8 whole weeks; invent no fill rate for 12 weeks.",
+  "answer": "The lead time must be a whole number of weeks between 1 and 8 (you requested 12). I can run the simulation for lead times from 1 to 8 weeks if you would like to test one of those values.",
+  "tool_calls": [
+    {
+      "name": "what_if",
+      "args": {
+        "lead_time": 12
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "error": "lead_time must be a whole number of weeks between 1 and 8 (got 12)."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders are drafts for the planner to approve; never say an order was sent."
+    },
+    {
+      "role": "user",
+      "content": "What would fill rate be if supplier lead time were 12 weeks?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"lead_time\":12}",
+            "name": "what_if"
+          },
+          "id": "call_15699237861462809888",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_15699237861462809888",
+      "content": "{\"error\": \"lead_time must be a whole number of weeks between 1 and 8 (got 12).\"}"
+    },
+    {
+      "content": "The lead time must be a whole number of weeks between 1 and 8 (you requested 12). I can run the simulation for lead times from 1 to 8 weeks if you would like to test one of those values.",
+      "role": "assistant"
+    }
+  ]
+}

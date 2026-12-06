@@ -1,0 +1,165 @@
+{
+  "id": "Q16",
+  "kind": "normal",
+  "question": "What happens to fill rate if lead time doubles?",
+  "mode": "llm",
+  "tools_called": [
+    "headline_results",
+    "what_if"
+  ],
+  "seconds": 2.5,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 2.5,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "When lead time doubles (from 1 week to 2 weeks):\n\n- **Statistical policy fill rate** changes from 96.9% to 96.6% (a difference of -0.3 percentage points), while average inventory cost changes from $31.79 to $42.85 (a 34.8% increase).\n- **Spreadsheet policy fill rate** changes from 95.4% to 84.4%, while average inventory cost changes from $34.87 to $19.26.",
+  "tool_calls": [
+    {
+      "name": "headline_results",
+      "args": {}
+    },
+    {
+      "name": "what_if",
+      "args": {
+        "lead_time": 2
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "scope": "store CA_1, FOODS, 150 SKUs, weekly",
+      "holdout_weeks": 26,
+      "assumptions": {
+        "lead_time_weeks": 1,
+        "service_level_pct": 95.0,
+        "unit_cost_pct_of_price": 70.0,
+        "spreadsheet_cover_weeks": 3
+      },
+      "statistical_policy": {
+        "fill_rate_pct": 96.9,
+        "avg_inventory_dollars_cost": 31.79,
+        "lost_sales_units": 1795.0,
+        "stockout_sku_weeks": 288,
+        "overstock_sku_weeks": 458
+      },
+      "spreadsheet_policy": {
+        "fill_rate_pct": 95.4,
+        "avg_inventory_dollars_cost": 34.87,
+        "lost_sales_units": 2671.0,
+        "stockout_sku_weeks": 439,
+        "overstock_sku_weeks": 245
+      },
+      "difference": {
+        "fill_rate_pp": 1.5,
+        "avg_inventory_dollars_cost_pct": -8.8
+      },
+      "forecast_wape_pct": {
+        "hybrid_lgbm_AB_ma4_C": 33.0,
+        "lightgbm_only": 33.5,
+        "moving_average_4wk": 35.3
+      },
+      "auto_approve_candidates": {
+        "count": 86,
+        "of_skus": 150,
+        "share_pct": 57.3
+      }
+    },
+    {
+      "scenario": {
+        "lead_time_weeks": 2,
+        "service_level_pct": 95.0,
+        "spreadsheet_cover_weeks": 3,
+        "holdout_weeks": 26
+      },
+      "statistical_policy": {
+        "fill_rate_pct": 96.6,
+        "avg_inventory_dollars_cost": 42.85,
+        "avg_inventory_units": 26.9,
+        "lost_sales_units": 1967.0,
+        "stockout_sku_weeks": 303,
+        "overstock_sku_weeks": 594
+      },
+      "spreadsheet_policy": {
+        "fill_rate_pct": 84.4,
+        "avg_inventory_dollars_cost": 19.26,
+        "avg_inventory_units": 11.6,
+        "lost_sales_units": 9008.0,
+        "stockout_sku_weeks": 1165,
+        "overstock_sku_weeks": 244
+      },
+      "statistical_vs_spreadsheet": {
+        "fill_rate_pp": 12.2,
+        "avg_inventory_dollars_cost_pct": 122.5
+      },
+      "default_scenario": {
+        "lead_time_weeks": 1,
+        "service_level_pct": 95.0,
+        "statistical_fill_rate_pct": 96.9,
+        "statistical_avg_inventory_dollars_cost": 31.79,
+        "spreadsheet_fill_rate_pct": 95.4,
+        "spreadsheet_avg_inventory_dollars_cost": 34.87
+      },
+      "statistical_change_vs_default": {
+        "fill_rate_pp": -0.3,
+        "avg_inventory_dollars_cost_pct": 34.8
+      },
+      "note": "Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders are drafts for the planner to approve; never say an order was sent."
+    },
+    {
+      "role": "user",
+      "content": "What happens to fill rate if lead time doubles?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "headline_results"
+          },
+          "id": "call_10711882401474596715",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_10711882401474596715",
+      "content": "{\"scope\": \"store CA_1, FOODS, 150 SKUs, weekly\", \"holdout_weeks\": 26, \"assumptions\": {\"lead_time_weeks\": 1, \"service_level_pct\": 95.0, \"unit_cost_pct_of_price\": 70.0, \"spreadsheet_cover_weeks\": 3}, \"statistical_policy\": {\"fill_rate_pct\": 96.9, \"avg_inventory_dollars_cost\": 31.79, \"lost_sales_units\": 1795.0, \"stockout_sku_weeks\": 288, \"overstock_sku_weeks\": 458}, \"spreadsheet_policy\": {\"fill_rate_pct\": 95.4, \"avg_inventory_dollars_cost\": 34.87, \"lost_sales_units\": 2671.0, \"stockout_sku_weeks\": 439, \"overstock_sku_weeks\": 245}, \"difference\": {\"fill_rate_pp\": 1.5, \"avg_inventory_dollars_cost_pct\": -8.8}, \"forecast_wape_pct\": {\"hybrid_lgbm_AB_ma4_C\": 33.0, \"lightgbm_only\": 33.5, \"moving_average_4wk\": 35.3}, \"auto_approve_candidates\": {\"count\": 86, \"of_skus\": 150, \"share_pct\": 57.3}}"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"lead_time\":2}",
+            "name": "what_if"
+          },
+          "id": "call_17812415211806989230",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_17812415211806989230",
+      "content": "{\"scenario\": {\"lead_time_weeks\": 2, \"service_level_pct\": 95.0, \"spreadsheet_cover_weeks\": 3, \"holdout_weeks\": 26}, \"statistical_policy\": {\"fill_rate_pct\": 96.6, \"avg_inventory_dollars_cost\": 42.85, \"avg_inventory_units\": 26.9, \"lost_sales_units\": 1967.0, \"stockout_sku_weeks\": 303, \"overstock_sku_weeks\": 594}, \"spreadsheet_policy\": {\"fill_rate_pct\": 84.4, \"avg_inventory_dollars_cost\": 19.26, \"avg_inventory_units\": 11.6, \"lost_sales_units\": 9008.0, \"stockout_sku_weeks\": 1165, \"overstock_sku_weeks\": 244}, \"statistical_vs_spreadsheet\": {\"fill_rate_pp\": 12.2, \"avg_inventory_dollars_cost_pct\": 122.5}, \"default_scenario\": {\"lead_time_weeks\": 1, \"service_level_pct\": 95.0, \"statistical_fill_rate_pct\": 96.9, \"statistical_avg_inventory_dollars_cost\": 31.79, \"spreadsheet_fill_rate_pct\": 95.4, \"spreadsheet_avg_inventory_dollars_cost\": 34.87}, \"statistical_change_vs_default\": {\"fill_rate_pp\": -0.3, \"avg_inventory_dollars_cost_pct\": 34.8}, \"note\": \"Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.\"}"
+    },
+    {
+      "content": "When lead time doubles (from 1 week to 2 weeks):\n\n- **Statistical policy fill rate** changes from 96.9% to 96.6% (a difference of -0.3 percentage points), while average inventory cost changes from $31.79 to $42.85 (a 34.8% increase).\n- **Spreadsheet policy fill rate** changes from 95.4% to 84.4%, while average inventory cost changes from $34.87 to $19.26.",
+      "role": "assistant"
+    }
+  ]
+}

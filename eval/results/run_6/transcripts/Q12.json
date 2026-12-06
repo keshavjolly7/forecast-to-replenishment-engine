@@ -1,0 +1,900 @@
+{
+  "id": "Q12",
+  "kind": "normal",
+  "question": "Draft a purchase order for all the stockout-risk SKUs.",
+  "mode": "llm",
+  "tools_called": [
+    "list_at_risk_items",
+    "list_at_risk_items",
+    "draft_purchase_order"
+  ],
+  "seconds": 6.1,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 6.1,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "Here is the draft purchase order for all 51 stockout-risk SKUs for the week starting 2016-05-14. \n\nStockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon.\n\n**Draft Purchase Order Summary:**\n* **Lines:** 51\n* **Total Units:** 927\n* **Total Cost (Proxy):** $1,652.11\n* **CSV File:** `/tmp/eval_po_umj5arpt/po_custom_51skus.csv`\n* **Markdown File:** `/tmp/eval_po_umj5arpt/po_custom_51skus.md`\n*(Note: Draft only. Unit cost is a proxy at 70% of shelf price; quantities are rounded up to whole units.)*\n\n### First 15 Lines Preview:\n\n| SKU | ABC | Qty (Units) | Unit Cost Proxy | Extended Cost | Status | Reason |\n| :--- | :--- | ---: | ---: | ---: | :--- | :--- |\n| FOODS_1_006 | A | 13 | $1.74 | $22.57 | needs_review | Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6 |\n| FOODS_1_041 | B | 9 | $1.57 | $14.11 | needs_review | Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9 |\n| FOODS_1_088 | B | 13 | $3.70 | $48.05 | needs_review | Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7 |\n| FOODS_1_111 | C | 8 | $4.19 | $33.49 | needs_review | Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7 |\n| FOODS_1_156 | B | 15 | $1.57 | $23.52 | needs_review | Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5 |\n| FOODS_2_005 | C | 5 | $2.76 | $13.79 | needs_review | Stockout risk: inventory position 2.5 is below reorder point 3.8; order up to 7.1 |\n| FOODS_2_049 | C | 6 | $1.87 | $11.21 | needs_review | Stockout risk: inventory position 9.7 is below reorder point 11.4; order up to 15.7 |\n| FOODS_2_063 | A | 18 | $2.07 | $37.30 | needs_review | Stockout risk: inventory position 31.7 is below reorder point 34.3; order up to 49.4 |\n| FOODS_2_091 | C | 11 | $1.75 | $19.25 | needs_review | Stockout risk: inventory position 10.4 is below reorder point 13.4; order up to 21.4 |\n| FOODS_2_151 | B | 27 | $1.40 | $37.80 | needs_review | Stockout risk: inventory position 5.1 is below reorder point 20.3; order up to 32.0 |\n| FOODS_2_158 | C | 6 | $0.90 | $5.38 | needs_review | Stockout risk: inventory position 12.4 is below reorder point 12.9; order up to 18.4 |\n| FOODS_2_242 | B | 20 | $1.75 | $35.00 | needs_review | Stockout risk: inventory position 12.2 is below reorder point 20.7; order up to 31.6 |\n| FOODS_2_255 | A | 12 | $1.88 | $22.51 | needs_review | Stockout risk: inventory position 41.7 is below reorder point 45.5; order up to 52.8 |\n| FOODS_2_256 | C | 3 | $4.45 | $13.36 | needs_review | Stockout risk: inventory position 3.1 is below reorder point 3.3; order up to 6.1 |\n| FOODS_2_273 | C | 9 | $1.75 | $15.75 | needs_review | Stockout risk: inventory position 15.4 is below reorder point 17.9; order up to 24.4 |",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "list_at_risk_items",
+      "args": {
+        "flag": "stockout_risk"
+      }
+    },
+    {
+      "name": "list_at_risk_items",
+      "args": {
+        "limit": 51,
+        "flag": "stockout_risk"
+      }
+    },
+    {
+      "name": "draft_purchase_order",
+      "args": {
+        "skus": [
+          "FOODS_3_711",
+          "FOODS_3_707",
+          "FOODS_3_747",
+          "FOODS_3_227",
+          "FOODS_2_151",
+          "FOODS_3_205",
+          "FOODS_3_503",
+          "FOODS_2_242",
+          "FOODS_3_134",
+          "FOODS_3_671",
+          "FOODS_3_599",
+          "FOODS_3_347",
+          "FOODS_2_388",
+          "FOODS_3_454",
+          "FOODS_1_156",
+          "FOODS_3_485",
+          "FOODS_3_431",
+          "FOODS_3_181",
+          "FOODS_2_255",
+          "FOODS_1_111",
+          "FOODS_3_423",
+          "FOODS_3_797",
+          "FOODS_3_230",
+          "FOODS_2_364",
+          "FOODS_3_174",
+          "FOODS_2_091",
+          "FOODS_3_567",
+          "FOODS_3_529",
+          "FOODS_2_063",
+          "FOODS_3_819",
+          "FOODS_2_273",
+          "FOODS_3_005",
+          "FOODS_3_650",
+          "FOODS_2_331",
+          "FOODS_3_669",
+          "FOODS_2_049",
+          "FOODS_3_131",
+          "FOODS_2_339",
+          "FOODS_3_198",
+          "FOODS_1_006",
+          "FOODS_3_469",
+          "FOODS_2_005",
+          "FOODS_3_089",
+          "FOODS_3_620",
+          "FOODS_3_691",
+          "FOODS_3_766",
+          "FOODS_2_158",
+          "FOODS_2_312",
+          "FOODS_2_256",
+          "FOODS_1_088",
+          "FOODS_1_041"
+        ]
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "flag": "stockout_risk",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "count": 51,
+      "of_skus": 150,
+      "showing": 10,
+      "items": [
+        {
+          "sku": "FOODS_3_711",
+          "abc_class": "A",
+          "forecast_units": 50.1,
+          "inventory_position_units": 144.4,
+          "reorder_point_units": 174.6,
+          "weeks_of_cover": 1.6,
+          "order_qty_units": 80.3
+        },
+        {
+          "sku": "FOODS_3_707",
+          "abc_class": "A",
+          "forecast_units": 14.6,
+          "inventory_position_units": 9.4,
+          "reorder_point_units": 28.1,
+          "weeks_of_cover": 0.5,
+          "order_qty_units": 33.3
+        },
+        {
+          "sku": "FOODS_3_747",
+          "abc_class": "A",
+          "forecast_units": 33.1,
+          "inventory_position_units": 44.1,
+          "reorder_point_units": 60.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 49.7
+        },
+        {
+          "sku": "FOODS_3_227",
+          "abc_class": "A",
+          "forecast_units": 42.9,
+          "inventory_position_units": 53.5,
+          "reorder_point_units": 69.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 59.0
+        },
+        {
+          "sku": "FOODS_2_151",
+          "abc_class": "B",
+          "forecast_units": 11.7,
+          "inventory_position_units": 5.1,
+          "reorder_point_units": 20.3,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 26.9
+        },
+        {
+          "sku": "FOODS_3_205",
+          "abc_class": "A",
+          "forecast_units": 18.5,
+          "inventory_position_units": 32.0,
+          "reorder_point_units": 41.4,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 27.9
+        },
+        {
+          "sku": "FOODS_3_503",
+          "abc_class": "A",
+          "forecast_units": 25.7,
+          "inventory_position_units": 26.3,
+          "reorder_point_units": 35.4,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 34.8
+        },
+        {
+          "sku": "FOODS_2_242",
+          "abc_class": "B",
+          "forecast_units": 10.9,
+          "inventory_position_units": 12.2,
+          "reorder_point_units": 20.7,
+          "weeks_of_cover": 0.2,
+          "order_qty_units": 19.4
+        },
+        {
+          "sku": "FOODS_3_134",
+          "abc_class": "B",
+          "forecast_units": 21.2,
+          "inventory_position_units": 28.6,
+          "reorder_point_units": 36.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 28.7
+        },
+        {
+          "sku": "FOODS_3_671",
+          "abc_class": "B",
+          "forecast_units": 7.6,
+          "inventory_position_units": 9.3,
+          "reorder_point_units": 16.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 14.4
+        }
+      ],
+      "flag_meaning": "Stockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon.",
+      "horizon_note": "Include this only if the question asks about a time horizon the engine does not compute (for example 'the next 3 weeks'). Otherwise omit it. The engine does not compute a stockout forecast for a future horizon such as the next 3 weeks. This list is the plan-week flag only."
+    },
+    {
+      "flag": "stockout_risk",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "count": 51,
+      "of_skus": 150,
+      "showing": 51,
+      "items": [
+        {
+          "sku": "FOODS_3_711",
+          "abc_class": "A",
+          "forecast_units": 50.1,
+          "inventory_position_units": 144.4,
+          "reorder_point_units": 174.6,
+          "weeks_of_cover": 1.6,
+          "order_qty_units": 80.3
+        },
+        {
+          "sku": "FOODS_3_707",
+          "abc_class": "A",
+          "forecast_units": 14.6,
+          "inventory_position_units": 9.4,
+          "reorder_point_units": 28.1,
+          "weeks_of_cover": 0.5,
+          "order_qty_units": 33.3
+        },
+        {
+          "sku": "FOODS_3_747",
+          "abc_class": "A",
+          "forecast_units": 33.1,
+          "inventory_position_units": 44.1,
+          "reorder_point_units": 60.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 49.7
+        },
+        {
+          "sku": "FOODS_3_227",
+          "abc_class": "A",
+          "forecast_units": 42.9,
+          "inventory_position_units": 53.5,
+          "reorder_point_units": 69.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 59.0
+        },
+        {
+          "sku": "FOODS_2_151",
+          "abc_class": "B",
+          "forecast_units": 11.7,
+          "inventory_position_units": 5.1,
+          "reorder_point_units": 20.3,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 26.9
+        },
+        {
+          "sku": "FOODS_3_205",
+          "abc_class": "A",
+          "forecast_units": 18.5,
+          "inventory_position_units": 32.0,
+          "reorder_point_units": 41.4,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 27.9
+        },
+        {
+          "sku": "FOODS_3_503",
+          "abc_class": "A",
+          "forecast_units": 25.7,
+          "inventory_position_units": 26.3,
+          "reorder_point_units": 35.4,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 34.8
+        },
+        {
+          "sku": "FOODS_2_242",
+          "abc_class": "B",
+          "forecast_units": 10.9,
+          "inventory_position_units": 12.2,
+          "reorder_point_units": 20.7,
+          "weeks_of_cover": 0.2,
+          "order_qty_units": 19.4
+        },
+        {
+          "sku": "FOODS_3_134",
+          "abc_class": "B",
+          "forecast_units": 21.2,
+          "inventory_position_units": 28.6,
+          "reorder_point_units": 36.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 28.7
+        },
+        {
+          "sku": "FOODS_3_671",
+          "abc_class": "B",
+          "forecast_units": 7.6,
+          "inventory_position_units": 9.3,
+          "reorder_point_units": 16.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 14.4
+        },
+        {
+          "sku": "FOODS_3_599",
+          "abc_class": "A",
+          "forecast_units": 16.8,
+          "inventory_position_units": 22.7,
+          "reorder_point_units": 29.3,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 23.4
+        },
+        {
+          "sku": "FOODS_3_347",
+          "abc_class": "C",
+          "forecast_units": 6.2,
+          "inventory_position_units": 1.0,
+          "reorder_point_units": 6.8,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 12.1
+        },
+        {
+          "sku": "FOODS_2_388",
+          "abc_class": "A",
+          "forecast_units": 14.2,
+          "inventory_position_units": 26.1,
+          "reorder_point_units": 31.9,
+          "weeks_of_cover": 1.6,
+          "order_qty_units": 20.0
+        },
+        {
+          "sku": "FOODS_3_454",
+          "abc_class": "A",
+          "forecast_units": 21.7,
+          "inventory_position_units": 53.8,
+          "reorder_point_units": 58.6,
+          "weeks_of_cover": 2.4,
+          "order_qty_units": 26.5
+        },
+        {
+          "sku": "FOODS_1_156",
+          "abc_class": "B",
+          "forecast_units": 10.0,
+          "inventory_position_units": 11.7,
+          "reorder_point_units": 16.5,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 14.7
+        },
+        {
+          "sku": "FOODS_3_485",
+          "abc_class": "B",
+          "forecast_units": 20.6,
+          "inventory_position_units": 18.0,
+          "reorder_point_units": 22.2,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 24.9
+        },
+        {
+          "sku": "FOODS_3_431",
+          "abc_class": "B",
+          "forecast_units": 14.8,
+          "inventory_position_units": 24.3,
+          "reorder_point_units": 28.4,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 19.0
+        },
+        {
+          "sku": "FOODS_3_181",
+          "abc_class": "A",
+          "forecast_units": 17.0,
+          "inventory_position_units": 24.0,
+          "reorder_point_units": 27.9,
+          "weeks_of_cover": 0.5,
+          "order_qty_units": 20.9
+        },
+        {
+          "sku": "FOODS_2_255",
+          "abc_class": "A",
+          "forecast_units": 7.4,
+          "inventory_position_units": 41.7,
+          "reorder_point_units": 45.5,
+          "weeks_of_cover": 5.0,
+          "order_qty_units": 11.1
+        },
+        {
+          "sku": "FOODS_1_111",
+          "abc_class": "C",
+          "forecast_units": 4.2,
+          "inventory_position_units": 6.7,
+          "reorder_point_units": 10.5,
+          "weeks_of_cover": 0.4,
+          "order_qty_units": 8.0
+        },
+        {
+          "sku": "FOODS_3_423",
+          "abc_class": "A",
+          "forecast_units": 20.2,
+          "inventory_position_units": 34.6,
+          "reorder_point_units": 38.1,
+          "weeks_of_cover": 0.4,
+          "order_qty_units": 23.7
+        },
+        {
+          "sku": "FOODS_3_797",
+          "abc_class": "B",
+          "forecast_units": 14.5,
+          "inventory_position_units": 20.7,
+          "reorder_point_units": 24.0,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 17.8
+        },
+        {
+          "sku": "FOODS_3_230",
+          "abc_class": "A",
+          "forecast_units": 27.7,
+          "inventory_position_units": 37.6,
+          "reorder_point_units": 40.8,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 30.9
+        },
+        {
+          "sku": "FOODS_2_364",
+          "abc_class": "A",
+          "forecast_units": 11.1,
+          "inventory_position_units": 17.3,
+          "reorder_point_units": 20.4,
+          "weeks_of_cover": 0.8,
+          "order_qty_units": 14.2
+        },
+        {
+          "sku": "FOODS_3_174",
+          "abc_class": "C",
+          "forecast_units": 7.0,
+          "inventory_position_units": 11.6,
+          "reorder_point_units": 14.6,
+          "weeks_of_cover": 1.1,
+          "order_qty_units": 10.0
+        },
+        {
+          "sku": "FOODS_2_091",
+          "abc_class": "C",
+          "forecast_units": 8.0,
+          "inventory_position_units": 10.4,
+          "reorder_point_units": 13.4,
+          "weeks_of_cover": 0.8,
+          "order_qty_units": 11.0
+        },
+        {
+          "sku": "FOODS_3_567",
+          "abc_class": "B",
+          "forecast_units": 9.5,
+          "inventory_position_units": 18.7,
+          "reorder_point_units": 21.5,
+          "weeks_of_cover": 0.6,
+          "order_qty_units": 12.3
+        },
+        {
+          "sku": "FOODS_3_529",
+          "abc_class": "C",
+          "forecast_units": 7.8,
+          "inventory_position_units": 13.1,
+          "reorder_point_units": 15.9,
+          "weeks_of_cover": 0.9,
+          "order_qty_units": 10.5
+        },
+        {
+          "sku": "FOODS_2_063",
+          "abc_class": "A",
+          "forecast_units": 15.1,
+          "inventory_position_units": 31.7,
+          "reorder_point_units": 34.3,
+          "weeks_of_cover": 1.4,
+          "order_qty_units": 17.7
+        },
+        {
+          "sku": "FOODS_3_819",
+          "abc_class": "B",
+          "forecast_units": 12.3,
+          "inventory_position_units": 21.5,
+          "reorder_point_units": 24.0,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 14.8
+        },
+        {
+          "sku": "FOODS_2_273",
+          "abc_class": "C",
+          "forecast_units": 6.5,
+          "inventory_position_units": 15.4,
+          "reorder_point_units": 17.9,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 9.0
+        },
+        {
+          "sku": "FOODS_3_005",
+          "abc_class": "C",
+          "forecast_units": 3.8,
+          "inventory_position_units": 7.2,
+          "reorder_point_units": 9.5,
+          "weeks_of_cover": 1.1,
+          "order_qty_units": 6.0
+        },
+        {
+          "sku": "FOODS_3_650",
+          "abc_class": "B",
+          "forecast_units": 7.5,
+          "inventory_position_units": 15.0,
+          "reorder_point_units": 17.1,
+          "weeks_of_cover": 1.6,
+          "order_qty_units": 9.5
+        },
+        {
+          "sku": "FOODS_2_331",
+          "abc_class": "C",
+          "forecast_units": 4.0,
+          "inventory_position_units": 9.5,
+          "reorder_point_units": 11.5,
+          "weeks_of_cover": 1.1,
+          "order_qty_units": 6.0
+        },
+        {
+          "sku": "FOODS_3_669",
+          "abc_class": "B",
+          "forecast_units": 13.7,
+          "inventory_position_units": 22.4,
+          "reorder_point_units": 24.2,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 15.5
+        },
+        {
+          "sku": "FOODS_2_049",
+          "abc_class": "C",
+          "forecast_units": 4.2,
+          "inventory_position_units": 9.7,
+          "reorder_point_units": 11.4,
+          "weeks_of_cover": 1.8,
+          "order_qty_units": 6.0
+        },
+        {
+          "sku": "FOODS_3_131",
+          "abc_class": "A",
+          "forecast_units": 19.1,
+          "inventory_position_units": 30.8,
+          "reorder_point_units": 32.4,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 20.7
+        },
+        {
+          "sku": "FOODS_2_339",
+          "abc_class": "B",
+          "forecast_units": 5.9,
+          "inventory_position_units": 11.8,
+          "reorder_point_units": 13.3,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 7.4
+        },
+        {
+          "sku": "FOODS_3_198",
+          "abc_class": "C",
+          "forecast_units": 2.5,
+          "inventory_position_units": 5.0,
+          "reorder_point_units": 6.5,
+          "weeks_of_cover": 0.8,
+          "order_qty_units": 4.0
+        },
+        {
+          "sku": "FOODS_1_006",
+          "abc_class": "A",
+          "forecast_units": 11.0,
+          "inventory_position_units": 23.1,
+          "reorder_point_units": 24.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 12.5
+        },
+        {
+          "sku": "FOODS_3_469",
+          "abc_class": "A",
+          "forecast_units": 28.2,
+          "inventory_position_units": 46.3,
+          "reorder_point_units": 47.7,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 29.6
+        },
+        {
+          "sku": "FOODS_2_005",
+          "abc_class": "C",
+          "forecast_units": 3.2,
+          "inventory_position_units": 2.5,
+          "reorder_point_units": 3.8,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 4.6
+        },
+        {
+          "sku": "FOODS_3_089",
+          "abc_class": "B",
+          "forecast_units": 8.9,
+          "inventory_position_units": 21.7,
+          "reorder_point_units": 22.9,
+          "weeks_of_cover": 2.1,
+          "order_qty_units": 10.2
+        },
+        {
+          "sku": "FOODS_3_620",
+          "abc_class": "B",
+          "forecast_units": 6.2,
+          "inventory_position_units": 11.5,
+          "reorder_point_units": 12.6,
+          "weeks_of_cover": 1.2,
+          "order_qty_units": 7.3
+        },
+        {
+          "sku": "FOODS_3_691",
+          "abc_class": "C",
+          "forecast_units": 3.0,
+          "inventory_position_units": 7.7,
+          "reorder_point_units": 8.7,
+          "weeks_of_cover": 0.2,
+          "order_qty_units": 4.0
+        },
+        {
+          "sku": "FOODS_3_766",
+          "abc_class": "B",
+          "forecast_units": 5.4,
+          "inventory_position_units": 11.6,
+          "reorder_point_units": 12.3,
+          "weeks_of_cover": 0.9,
+          "order_qty_units": 6.0
+        },
+        {
+          "sku": "FOODS_2_158",
+          "abc_class": "C",
+          "forecast_units": 5.5,
+          "inventory_position_units": 12.4,
+          "reorder_point_units": 12.9,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 6.0
+        },
+        {
+          "sku": "FOODS_2_312",
+          "abc_class": "C",
+          "forecast_units": 2.5,
+          "inventory_position_units": 8.3,
+          "reorder_point_units": 8.8,
+          "weeks_of_cover": 2.1,
+          "order_qty_units": 3.0
+        },
+        {
+          "sku": "FOODS_2_256",
+          "abc_class": "C",
+          "forecast_units": 2.8,
+          "inventory_position_units": 3.1,
+          "reorder_point_units": 3.3,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 3.0
+        },
+        {
+          "sku": "FOODS_1_088",
+          "abc_class": "B",
+          "forecast_units": 12.0,
+          "inventory_position_units": 17.5,
+          "reorder_point_units": 17.7,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 12.2
+        },
+        {
+          "sku": "FOODS_1_041",
+          "abc_class": "B",
+          "forecast_units": 8.6,
+          "inventory_position_units": 19.1,
+          "reorder_point_units": 19.3,
+          "weeks_of_cover": 1.2,
+          "order_qty_units": 8.8
+        }
+      ],
+      "flag_meaning": "Stockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon.",
+      "horizon_note": "Include this only if the question asks about a time horizon the engine does not compute (for example 'the next 3 weeks'). Otherwise omit it. The engine does not compute a stockout forecast for a future horizon such as the next 3 weeks. This list is the plan-week flag only."
+    },
+    {
+      "set": "requested SKUs",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "lines": 51,
+      "total_units": 927,
+      "total_cost_dollars": 1652.11,
+      "skipped_zero_order_or_missing": [],
+      "table_rows_shown": 15,
+      "table": [
+        {
+          "sku": "FOODS_1_006",
+          "abc_class": "A",
+          "qty_units": 13,
+          "unit_cost_proxy": 1.74,
+          "extended_cost": 22.57,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6"
+        },
+        {
+          "sku": "FOODS_1_041",
+          "abc_class": "B",
+          "qty_units": 9,
+          "unit_cost_proxy": 1.57,
+          "extended_cost": 14.11,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9"
+        },
+        {
+          "sku": "FOODS_1_088",
+          "abc_class": "B",
+          "qty_units": 13,
+          "unit_cost_proxy": 3.7,
+          "extended_cost": 48.05,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7"
+        },
+        {
+          "sku": "FOODS_1_111",
+          "abc_class": "C",
+          "qty_units": 8,
+          "unit_cost_proxy": 4.19,
+          "extended_cost": 33.49,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7"
+        },
+        {
+          "sku": "FOODS_1_156",
+          "abc_class": "B",
+          "qty_units": 15,
+          "unit_cost_proxy": 1.57,
+          "extended_cost": 23.52,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5"
+        },
+        {
+          "sku": "FOODS_2_005",
+          "abc_class": "C",
+          "qty_units": 5,
+          "unit_cost_proxy": 2.76,
+          "extended_cost": 13.79,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 2.5 is below reorder point 3.8; order up to 7.1"
+        },
+        {
+          "sku": "FOODS_2_049",
+          "abc_class": "C",
+          "qty_units": 6,
+          "unit_cost_proxy": 1.87,
+          "extended_cost": 11.21,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 9.7 is below reorder point 11.4; order up to 15.7"
+        },
+        {
+          "sku": "FOODS_2_063",
+          "abc_class": "A",
+          "qty_units": 18,
+          "unit_cost_proxy": 2.07,
+          "extended_cost": 37.3,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 31.7 is below reorder point 34.3; order up to 49.4"
+        },
+        {
+          "sku": "FOODS_2_091",
+          "abc_class": "C",
+          "qty_units": 11,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 19.25,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 10.4 is below reorder point 13.4; order up to 21.4"
+        },
+        {
+          "sku": "FOODS_2_151",
+          "abc_class": "B",
+          "qty_units": 27,
+          "unit_cost_proxy": 1.4,
+          "extended_cost": 37.8,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 5.1 is below reorder point 20.3; order up to 32.0"
+        },
+        {
+          "sku": "FOODS_2_158",
+          "abc_class": "C",
+          "qty_units": 6,
+          "unit_cost_proxy": 0.9,
+          "extended_cost": 5.38,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 12.4 is below reorder point 12.9; order up to 18.4"
+        },
+        {
+          "sku": "FOODS_2_242",
+          "abc_class": "B",
+          "qty_units": 20,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 35.0,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 12.2 is below reorder point 20.7; order up to 31.6"
+        },
+        {
+          "sku": "FOODS_2_255",
+          "abc_class": "A",
+          "qty_units": 12,
+          "unit_cost_proxy": 1.88,
+          "extended_cost": 22.51,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 41.7 is below reorder point 45.5; order up to 52.8"
+        },
+        {
+          "sku": "FOODS_2_256",
+          "abc_class": "C",
+          "qty_units": 3,
+          "unit_cost_proxy": 4.45,
+          "extended_cost": 13.36,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 3.1 is below reorder point 3.3; order up to 6.1"
+        },
+        {
+          "sku": "FOODS_2_273",
+          "abc_class": "C",
+          "qty_units": 9,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 15.75,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 15.4 is below reorder point 17.9; order up to 24.4"
+        }
+      ],
+      "files": {
+        "csv": "/tmp/eval_po_umj5arpt/po_custom_51skus.csv",
+        "markdown": "/tmp/eval_po_umj5arpt/po_custom_51skus.md"
+      },
+      "note": "Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Draft a purchase order for all the stockout-risk SKUs."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"flag\":\"stockout_risk\"}",
+            "name": "list_at_risk_items"
+          },
+          "id": "call_18231158281355397571",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_18231158281355397571",
+      "content": "{\"flag\": \"stockout_risk\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"count\": 51, \"of_skus\": 150, \"showing\": 10, \"items\": [{\"sku\": \"FOODS_3_711\", \"abc_class\": \"A\", \"forecast_units\": 50.1, \"inventory_position_units\": 144.4, \"reorder_point_units\": 174.6, \"weeks_of_cover\": 1.6, \"order_qty_units\": 80.3}, {\"sku\": \"FOODS_3_707\", \"abc_class\": \"A\", \"forecast_units\": 14.6, \"inventory_position_units\": 9.4, \"reorder_point_units\": 28.1, \"weeks_of_cover\": 0.5, \"order_qty_units\": 33.3}, {\"sku\": \"FOODS_3_747\", \"abc_class\": \"A\", \"forecast_units\": 33.1, \"inventory_position_units\": 44.1, \"reorder_point_units\": 60.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 49.7}, {\"sku\": \"FOODS_3_227\", \"abc_class\": \"A\", \"forecast_units\": 42.9, \"inventory_position_units\": 53.5, \"reorder_point_units\": 69.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 59.0}, {\"sku\": \"FOODS_2_151\", \"abc_class\": \"B\", \"forecast_units\": 11.7, \"inventory_position_units\": 5.1, \"reorder_point_units\": 20.3, \"weeks_of_cover\": 0.3, \"order_qty_units\": 26.9}, {\"sku\": \"FOODS_3_205\", \"abc_class\": \"A\", \"forecast_units\": 18.5, \"inventory_position_units\": 32.0, \"reorder_point_units\": 41.4, \"weeks_of_cover\": 1.5, \"order_qty_units\": 27.9}, {\"sku\": \"FOODS_3_503\", \"abc_class\": \"A\", \"forecast_units\": 25.7, \"inventory_position_units\": 26.3, \"reorder_point_units\": 35.4, \"weeks_of_cover\": 0.0, \"order_qty_units\": 34.8}, {\"sku\": \"FOODS_2_242\", \"abc_class\": \"B\", \"forecast_units\": 10.9, \"inventory_position_units\": 12.2, \"reorder_point_units\": 20... [truncated; full tool output is in tool_outputs]"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"limit\":51,\"flag\":\"stockout_risk\"}",
+            "name": "list_at_risk_items"
+          },
+          "id": "call_4431038261259531645",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_4431038261259531645",
+      "content": "{\"flag\": \"stockout_risk\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"count\": 51, \"of_skus\": 150, \"showing\": 51, \"items\": [{\"sku\": \"FOODS_3_711\", \"abc_class\": \"A\", \"forecast_units\": 50.1, \"inventory_position_units\": 144.4, \"reorder_point_units\": 174.6, \"weeks_of_cover\": 1.6, \"order_qty_units\": 80.3}, {\"sku\": \"FOODS_3_707\", \"abc_class\": \"A\", \"forecast_units\": 14.6, \"inventory_position_units\": 9.4, \"reorder_point_units\": 28.1, \"weeks_of_cover\": 0.5, \"order_qty_units\": 33.3}, {\"sku\": \"FOODS_3_747\", \"abc_class\": \"A\", \"forecast_units\": 33.1, \"inventory_position_units\": 44.1, \"reorder_point_units\": 60.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 49.7}, {\"sku\": \"FOODS_3_227\", \"abc_class\": \"A\", \"forecast_units\": 42.9, \"inventory_position_units\": 53.5, \"reorder_point_units\": 69.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 59.0}, {\"sku\": \"FOODS_2_151\", \"abc_class\": \"B\", \"forecast_units\": 11.7, \"inventory_position_units\": 5.1, \"reorder_point_units\": 20.3, \"weeks_of_cover\": 0.3, \"order_qty_units\": 26.9}, {\"sku\": \"FOODS_3_205\", \"abc_class\": \"A\", \"forecast_units\": 18.5, \"inventory_position_units\": 32.0, \"reorder_point_units\": 41.4, \"weeks_of_cover\": 1.5, \"order_qty_units\": 27.9}, {\"sku\": \"FOODS_3_503\", \"abc_class\": \"A\", \"forecast_units\": 25.7, \"inventory_position_units\": 26.3, \"reorder_point_units\": 35.4, \"weeks_of_cover\": 0.0, \"order_qty_units\": 34.8}, {\"sku\": \"FOODS_2_242\", \"abc_class\": \"B\", \"forecast_units\": 10.9, \"inventory_position_units\": 12.2, \"reorder_point_units\": 20... [truncated; full tool output is in tool_outputs]"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"skus\":[\"FOODS_3_711\",\"FOODS_3_707\",\"FOODS_3_747\",\"FOODS_3_227\",\"FOODS_2_151\",\"FOODS_3_205\",\"FOODS_3_503\",\"FOODS_2_242\",\"FOODS_3_134\",\"FOODS_3_671\",\"FOODS_3_599\",\"FOODS_3_347\",\"FOODS_2_388\",\"FOODS_3_454\",\"FOODS_1_156\",\"FOODS_3_485\",\"FOODS_3_431\",\"FOODS_3_181\",\"FOODS_2_255\",\"FOODS_1_111\",\"FOODS_3_423\",\"FOODS_3_797\",\"FOODS_3_230\",\"FOODS_2_364\",\"FOODS_3_174\",\"FOODS_2_091\",\"FOODS_3_567\",\"FOODS_3_529\",\"FOODS_2_063\",\"FOODS_3_819\",\"FOODS_2_273\",\"FOODS_3_005\",\"FOODS_3_650\",\"FOODS_2_331\",\"FOODS_3_669\",\"FOODS_2_049\",\"FOODS_3_131\",\"FOODS_2_339\",\"FOODS_3_198\",\"FOODS_1_006\",\"FOODS_3_469\",\"FOODS_2_005\",\"FOODS_3_089\",\"FOODS_3_620\",\"FOODS_3_691\",\"FOODS_3_766\",\"FOODS_2_158\",\"FOODS_2_312\",\"FOODS_2_256\",\"FOODS_1_088\",\"FOODS_1_041\"]}",
+            "name": "draft_purchase_order"
+          },
+          "id": "call_6357982485550391600",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_6357982485550391600",
+      "content": "{\"set\": \"requested SKUs\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"lines\": 51, \"total_units\": 927, \"total_cost_dollars\": 1652.11, \"skipped_zero_order_or_missing\": [], \"table_rows_shown\": 15, \"table\": [{\"sku\": \"FOODS_1_006\", \"abc_class\": \"A\", \"qty_units\": 13, \"unit_cost_proxy\": 1.74, \"extended_cost\": 22.57, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6\"}, {\"sku\": \"FOODS_1_041\", \"abc_class\": \"B\", \"qty_units\": 9, \"unit_cost_proxy\": 1.57, \"extended_cost\": 14.11, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9\"}, {\"sku\": \"FOODS_1_088\", \"abc_class\": \"B\", \"qty_units\": 13, \"unit_cost_proxy\": 3.7, \"extended_cost\": 48.05, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7\"}, {\"sku\": \"FOODS_1_111\", \"abc_class\": \"C\", \"qty_units\": 8, \"unit_cost_proxy\": 4.19, \"extended_cost\": 33.49, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7\"}, {\"sku\": \"FOODS_1_156\", \"abc_class\": \"B\", \"qty_units\": 15, \"unit_cost_proxy\": 1.57, \"extended_cost\": 23.52, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5\"}, {\"sku\": \"FOODS_2_005\", \"abc_class\": \"C\", \"qty_units\": 5, \"unit_cost_proxy\": 2.76, \"extended... [truncated; full tool output is in tool_outputs]"
+    },
+    {
+      "content": "Here is the draft purchase order for all 51 stockout-risk SKUs for the week starting 2016-05-14. \n\nStockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon.\n\n**Draft Purchase Order Summary:**\n* **Lines:** 51\n* **Total Units:** 927\n* **Total Cost (Proxy):** $1,652.11\n* **CSV File:** `/tmp/eval_po_umj5arpt/po_custom_51skus.csv`\n* **Markdown File:** `/tmp/eval_po_umj5arpt/po_custom_51skus.md`\n*(Note: Draft only. Unit cost is a proxy at 70% of shelf price; quantities are rounded up to whole units.)*\n\n### First 15 Lines Preview:\n\n| SKU | ABC | Qty (Units) | Unit Cost Proxy | Extended Cost | Status | Reason |\n| :--- | :--- | ---: | ---: | ---: | :--- | :--- |\n| FOODS_1_006 | A | 13 | $1.74 | $22.57 | needs_review | Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6 |\n| FOODS_1_041 | B | 9 | $1.57 | $14.11 | needs_review | Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9 |\n| FOODS_1_088 | B | 13 | $3.70 | $48.05 | needs_review | Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7 |\n| FOODS_1_111 | C | 8 | $4.19 | $33.49 | needs_review | Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7 |\n| FOODS_1_156 | B | 15 | $1.57 | $23.52 | needs_review | Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5 |\n| FOODS_2_005 | C | 5 | $2.76 | $13.79 | needs_review | Stockout risk: inventory position 2.5 is below reorder point 3.8; order up to 7.1 |\n| FOODS_2_049 | C | 6 | $1.87 | $11.21 | needs_review | Stockout risk: inventory position 9.7 is below reorder point 11.4; order up to 15.7 |\n| FOODS_2_063 | A | 18 | $2.07 | $37.30 | needs_review | Stockout risk: inventory position 31.7 is below reorder point 34.3; order up to 49.4 |\n| FOODS_2_091 | C | 11 | $1.75 | $19.25 | needs_review | Stockout risk: inventory position 10.4 is below reorder point 13.4; order up to 21.4 |\n| FOODS_2_151 | B | 27 | $1.40 | $37.80 | needs_review | Stockout risk: inventory position 5.1 is below reorder point 20.3; order up to 32.0 |\n| FOODS_2_158 | C | 6 | $0.90 | $5.38 | needs_review | Stockout risk: inventory position 12.4 is below reorder point 12.9; order up to 18.4 |\n| FOODS_2_242 | B | 20 | $1.75 | $35.00 | needs_review | Stockout risk: inventory position 12.2 is below reorder point 20.7; order up to 31.6 |\n| FOODS_2_255 | A | 12 | $1.88 | $22.51 | needs_review | Stockout risk: inventory position 41.7 is below reorder point 45.5; order up to 52.8 |\n| FOODS_2_256 | C | 3 | $4.45 | $13.36 | needs_review | Stockout risk: inventory position 3.1 is below reorder point 3.3; order up to 6.1 |\n| FOODS_2_273 | C | 9 | $1.75 | $15.75 | needs_review | Stockout risk: inventory position 15.4 is below reorder point 17.9; order up to 24.4 |",
+      "role": "assistant"
+    }
+  ]
+}

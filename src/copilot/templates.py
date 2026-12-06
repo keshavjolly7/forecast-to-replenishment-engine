@@ -128,11 +128,24 @@ def render_list(r: dict) -> str:
     for i in r["items"]:
         rows.append(f"| {i['sku']} | {i['abc_class']} | {_f(i['forecast_units'])} | {_f(i['inventory_position_units'])} | "
                     f"{_f(i['reorder_point_units'])} | {_f(i['weeks_of_cover'])} | {_f(i['order_qty_units'])} |")
-    note = {"stockout_risk": "Stockout risk means the inventory position is below the reorder point.",
-            "overstock": "Overstock means weeks of cover is above the threshold.",
-            "slow_mover": "Slow-mover means the forecast is below the slow-mover threshold.",
-            "needs_review": "These have a stockout-risk or overstock flag, so a planner should look before ordering.",
-            "auto_approve": "These have no stockout-risk or overstock flag (a rule, not a measured approval rate)."}[r["flag"]]
+    notes = {
+        "stockout_risk": (
+            "Stockout risk means the inventory position (on-hand plus on-order) is below the "
+            "reorder point in the plan week. It is not a forecast of which SKUs will stock out "
+            "over a future multi-week horizon. The engine does not compute a stockout forecast "
+            "for a horizon such as the next 3 weeks; this list is the plan-week flag only."
+        ),
+        "overstock": "Overstock means weeks of cover is above the threshold.",
+        "slow_mover": "Slow-mover means the forecast is below the slow-mover threshold.",
+        "needs_review": "These have a stockout-risk or overstock flag, so a planner should look before ordering.",
+        "auto_approve": (
+            "These have no stockout-risk or overstock flag (a rule, not a measured approval rate). "
+            f"{r.get('with_zero_order_qty', 0)} of {r['count']} have a recommended order of zero and would "
+            f"not appear on an auto-approve purchase-order draft; {r.get('with_positive_order_qty', 0)} have "
+            f"a positive order."
+        ),
+    }
+    note = notes[r["flag"]]
     return head + "\n\n" + "\n".join(rows) + "\n\n" + note
 
 
@@ -187,7 +200,7 @@ def render_headline(r: dict) -> str:
         f"inventory value {abs(d['avg_inventory_dollars_cost_pct']):.1f}% {_sign_word(d['avg_inventory_dollars_cost_pct'])}.",
         f"- **Forecast error (WAPE):** hybrid {_f(w['hybrid_lgbm_AB_ma4_C'])}%, LightGBM only {_f(w['lightgbm_only'])}%, "
         f"4-week moving average {_f(w['moving_average_4wk'])}%.",
-        f"- **Auto-approve candidates:** {au['count']} of {au['of_skus']} SKUs ({_f(au['share_pct'])}%), a rule-based share, not a measured planner approval rate.",
+        f"- **Auto-approve candidates:** {au['count']} of {au['of_skus']} SKUs ({_f(au['share_pct'])}%), a rule-based share, not a measured planner approval rate. {au['with_zero_order_qty']} of {au['count']} have a recommended order of zero and would not appear on an auto-approve purchase-order draft; {au['with_positive_order_qty']} have a positive order.",
     ])
 
 

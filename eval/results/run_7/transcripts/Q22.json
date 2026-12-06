@@ -1,0 +1,171 @@
+{
+  "id": "Q22",
+  "kind": "normal",
+  "question": "Give me a quick read on this week: what should I look at first?",
+  "mode": "llm",
+  "tools_called": [
+    "list_at_risk_items"
+  ],
+  "seconds": 6.3,
+  "seconds_waiting_on_rate_limit": 5.0,
+  "seconds_excl_waits": 1.3,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "You should look at the 51 items currently carrying a stockout risk flag. \n\nStockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon.",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "list_at_risk_items",
+      "args": {
+        "flag": "stockout_risk",
+        "limit": 10
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "flag": "stockout_risk",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "count": 51,
+      "of_skus": 150,
+      "showing": 10,
+      "items": [
+        {
+          "sku": "FOODS_3_711",
+          "abc_class": "A",
+          "forecast_units": 50.1,
+          "inventory_position_units": 144.4,
+          "reorder_point_units": 174.6,
+          "weeks_of_cover": 1.6,
+          "order_qty_units": 80.3
+        },
+        {
+          "sku": "FOODS_3_707",
+          "abc_class": "A",
+          "forecast_units": 14.6,
+          "inventory_position_units": 9.4,
+          "reorder_point_units": 28.1,
+          "weeks_of_cover": 0.5,
+          "order_qty_units": 33.3
+        },
+        {
+          "sku": "FOODS_3_747",
+          "abc_class": "A",
+          "forecast_units": 33.1,
+          "inventory_position_units": 44.1,
+          "reorder_point_units": 60.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 49.7
+        },
+        {
+          "sku": "FOODS_3_227",
+          "abc_class": "A",
+          "forecast_units": 42.9,
+          "inventory_position_units": 53.5,
+          "reorder_point_units": 69.6,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 59.0
+        },
+        {
+          "sku": "FOODS_2_151",
+          "abc_class": "B",
+          "forecast_units": 11.7,
+          "inventory_position_units": 5.1,
+          "reorder_point_units": 20.3,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 26.9
+        },
+        {
+          "sku": "FOODS_3_205",
+          "abc_class": "A",
+          "forecast_units": 18.5,
+          "inventory_position_units": 32.0,
+          "reorder_point_units": 41.4,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 27.9
+        },
+        {
+          "sku": "FOODS_3_503",
+          "abc_class": "A",
+          "forecast_units": 25.7,
+          "inventory_position_units": 26.3,
+          "reorder_point_units": 35.4,
+          "weeks_of_cover": 0.0,
+          "order_qty_units": 34.8
+        },
+        {
+          "sku": "FOODS_2_242",
+          "abc_class": "B",
+          "forecast_units": 10.9,
+          "inventory_position_units": 12.2,
+          "reorder_point_units": 20.7,
+          "weeks_of_cover": 0.2,
+          "order_qty_units": 19.4
+        },
+        {
+          "sku": "FOODS_3_134",
+          "abc_class": "B",
+          "forecast_units": 21.2,
+          "inventory_position_units": 28.6,
+          "reorder_point_units": 36.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 28.7
+        },
+        {
+          "sku": "FOODS_3_671",
+          "abc_class": "B",
+          "forecast_units": 7.6,
+          "inventory_position_units": 9.3,
+          "reorder_point_units": 16.1,
+          "weeks_of_cover": 0.7,
+          "order_qty_units": 14.4
+        }
+      ],
+      "flag_meaning": "Stockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon.",
+      "horizon_note": "The engine does not compute a stockout forecast for a future horizon such as the next 3 weeks. This list is the plan-week flag only."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Give me a quick read on this week: what should I look at first?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"flag\":\"stockout_risk\",\"limit\":10}",
+            "name": "list_at_risk_items"
+          },
+          "id": "call_8623707738870252951",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_8623707738870252951",
+      "content": "{\"flag\": \"stockout_risk\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"count\": 51, \"of_skus\": 150, \"showing\": 10, \"items\": [{\"sku\": \"FOODS_3_711\", \"abc_class\": \"A\", \"forecast_units\": 50.1, \"inventory_position_units\": 144.4, \"reorder_point_units\": 174.6, \"weeks_of_cover\": 1.6, \"order_qty_units\": 80.3}, {\"sku\": \"FOODS_3_707\", \"abc_class\": \"A\", \"forecast_units\": 14.6, \"inventory_position_units\": 9.4, \"reorder_point_units\": 28.1, \"weeks_of_cover\": 0.5, \"order_qty_units\": 33.3}, {\"sku\": \"FOODS_3_747\", \"abc_class\": \"A\", \"forecast_units\": 33.1, \"inventory_position_units\": 44.1, \"reorder_point_units\": 60.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 49.7}, {\"sku\": \"FOODS_3_227\", \"abc_class\": \"A\", \"forecast_units\": 42.9, \"inventory_position_units\": 53.5, \"reorder_point_units\": 69.6, \"weeks_of_cover\": 0.0, \"order_qty_units\": 59.0}, {\"sku\": \"FOODS_2_151\", \"abc_class\": \"B\", \"forecast_units\": 11.7, \"inventory_position_units\": 5.1, \"reorder_point_units\": 20.3, \"weeks_of_cover\": 0.3, \"order_qty_units\": 26.9}, {\"sku\": \"FOODS_3_205\", \"abc_class\": \"A\", \"forecast_units\": 18.5, \"inventory_position_units\": 32.0, \"reorder_point_units\": 41.4, \"weeks_of_cover\": 1.5, \"order_qty_units\": 27.9}, {\"sku\": \"FOODS_3_503\", \"abc_class\": \"A\", \"forecast_units\": 25.7, \"inventory_position_units\": 26.3, \"reorder_point_units\": 35.4, \"weeks_of_cover\": 0.0, \"order_qty_units\": 34.8}, {\"sku\": \"FOODS_2_242\", \"abc_class\": \"B\", \"forecast_units\": 10.9, \"inventory_position_units\": 12.2, \"reorder_point_units\": 20... [truncated; full tool output is in tool_outputs]"
+    },
+    {
+      "content": "You should look at the 51 items currently carrying a stockout risk flag. \n\nStockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon.",
+      "role": "assistant"
+    }
+  ]
+}

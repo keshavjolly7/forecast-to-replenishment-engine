@@ -92,7 +92,10 @@ def headline_results() -> dict:
     s, a = d["sim"].loc["statistical"], d["sim"].loc["days_of_supply"]
     m = d["model"]
     plan = d["plan"]
-    auto = int((plan.review_status == "auto_approve_candidate").sum())
+    auto_plan = plan[plan.review_status == "auto_approve_candidate"]
+    auto = int(len(auto_plan))
+    auto_zero = int((auto_plan.order_qty <= 0).sum())
+    auto_pos = int((auto_plan.order_qty > 0).sum())
     return {
         "scope": f"store {cfg.STORE_ID}, {cfg.CATEGORY}, {plan.shape[0]} SKUs, weekly",
         "holdout_weeks": cfg.HOLDOUT_WEEKS,
@@ -121,7 +124,13 @@ def headline_results() -> dict:
             "lightgbm_only": _pct(m.loc["lgbm", "WAPE"]),
             "moving_average_4wk": _pct(m.loc["ma_4", "WAPE"]),
         },
-        "auto_approve_candidates": {"count": auto, "of_skus": int(len(plan)), "share_pct": _pct(auto / len(plan))},
+        "auto_approve_candidates": {
+            "count": auto, "of_skus": int(len(plan)), "share_pct": _pct(auto / len(plan)),
+            "with_zero_order_qty": auto_zero, "with_positive_order_qty": auto_pos,
+            "note": ("Auto-approve is a rule (no stockout-risk or overstock flag), not a measured "
+                     "approval rate. Candidates with a zero recommended order do not appear on an "
+                     "auto-approve purchase-order draft."),
+        },
     }
 
 
@@ -161,8 +170,29 @@ def list_at_risk_items(flag: str = "stockout_risk", limit: int = 10) -> dict:
             "weeks_of_cover": _r(r.weeks_of_cover, 1),
             "order_qty_units": _r(r.order_qty, 1),
         })
-    return {"flag": f, "week": _plan_week_label(plan), "count": int(n_total), "of_skus": int(len(plan)),
-            "showing": len(items), "items": items}
+    out = {"flag": f, "week": _plan_week_label(plan), "count": int(n_total), "of_skus": int(len(plan)),
+           "showing": len(items), "items": items}
+    if f == "stockout_risk":
+        out["flag_meaning"] = (
+            "Stockout risk means the inventory position (on-hand plus on-order) is below the "
+            "reorder point in the plan week. It is not a forecast of which SKUs will stock out "
+            "over a future multi-week horizon."
+        )
+        out["horizon_note"] = (
+            "The engine does not compute a stockout forecast for a future horizon such as the "
+            "next 3 weeks. This list is the plan-week flag only."
+        )
+    elif f == "auto_approve":
+        n_zero = int((sel.order_qty <= 0).sum())
+        n_pos = int((sel.order_qty > 0).sum())
+        out["with_zero_order_qty"] = n_zero
+        out["with_positive_order_qty"] = n_pos
+        out["note"] = (
+            "Auto-approve is a rule (no stockout-risk or overstock flag), not a measured approval "
+            "rate. Candidates with a zero recommended order do not appear on an auto-approve "
+            "purchase-order draft."
+        )
+    return out
 
 
 # ----------------------------------------------------------------- tool 2: explain
@@ -184,7 +214,7 @@ def explain_item(sku: str) -> dict:
     method = "4-week moving average" if r.abc_class == "C" else "LightGBM model"
     reasons = []
     if bool(r.stockout_risk):
-        reasons.append("stockout_risk: inventory position is below the reorder point")
+        reasons.append("stockout_risk: inventory position (on-hand plus on-order) is below the reorder point in the plan week; this is not a multi-week stockout forecast")
     if bool(r.overstock_flag):
         reasons.append("overstock: weeks of cover is above the overstock threshold")
     if bool(r.slow_mover):
@@ -364,9 +394,9 @@ TOOLS = {
 }
 
 TOOL_SPECS = [  # JSON-schema descriptions the LLM sees
-    {"name": "headline_results", "description": "Headline 26-week results: fill rate, inventory dollars, forecast error (WAPE), auto-approve share, for the statistical policy vs the spreadsheet days-of-supply policy.",
+    {"name": "headline_results", "description": "Headline 26-week results: fill rate, inventory dollars, forecast error (WAPE), auto-approve share (including how many auto-approve candidates have a zero recommended order), for the statistical policy vs the spreadsheet days-of-supply policy.",
      "parameters": {"type": "object", "properties": {}}},
-    {"name": "list_at_risk_items", "description": "List SKUs carrying a flag, most urgent first.",
+    {"name": "list_at_risk_items", "description": "List SKUs carrying a flag, most urgent first. For stockout_risk, also returns flag_meaning and horizon_note: the flag means inventory position is below the reorder point in the plan week, not a multi-week stockout forecast. For auto_approve, also returns with_zero_order_qty and with_positive_order_qty.",
      "parameters": {"type": "object", "properties": {
          "flag": {"type": "string", "enum": ["stockout_risk", "overstock", "slow_mover", "needs_review", "auto_approve"]},
          "limit": {"type": "integer", "description": "max items to return (default 10)"}}, "required": ["flag"]}},

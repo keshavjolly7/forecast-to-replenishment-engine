@@ -90,14 +90,18 @@ STOCK = "FOODS_3_090" if "FOODS_3_090" in PLAN.index else PLAN.index[0]
 QUESTIONS = [
     # (question, expected tool set, extra check(answer, result) -> (ok, message))
     ("Which items are at risk of stockout?", {"list_at_risk_items"},
-     contains(f"{int(PLAN.stockout_risk.sum())} of {len(PLAN)} SKUs")),
+     contains(f"{int(PLAN.stockout_risk.sum())} of {len(PLAN)} SKUs",
+              "below the reorder point in the plan week",
+              "does not compute a stockout forecast")),
     ("Show me the overstocked items", {"list_at_risk_items"},
      contains(f"{int(PLAN.overstock_flag.sum())} of {len(PLAN)} SKUs", PLAN[PLAN.overstock_flag].sort_values("weeks_of_cover", ascending=False).sku.iloc[0])),
     ("Which SKUs are slow movers?", {"list_at_risk_items"}, contains(f"{int(PLAN.slow_mover.sum())} of {len(PLAN)} SKUs")),
     ("Which orders need planner review?", {"list_at_risk_items"},
      contains(f"{int((PLAN.review_status == 'needs_review').sum())} of {len(PLAN)} SKUs")),
     ("Which items are safe to auto-approve?", {"list_at_risk_items"},
-     contains(f"{int((PLAN.review_status == 'auto_approve_candidate').sum())} of {len(PLAN)} SKUs")),
+     contains(f"{int((PLAN.review_status == 'auto_approve_candidate').sum())} of {len(PLAN)} SKUs",
+              f"{int(((PLAN.review_status == 'auto_approve_candidate') & (PLAN.order_qty <= 0)).sum())} of "
+              f"{int((PLAN.review_status == 'auto_approve_candidate').sum())} have a recommended order of zero")),
     (f"Explain {STOCK}", {"explain_item"}, contains(f"{PLAN.loc[STOCK].order_qty:.1f} units", f"{PLAN.loc[STOCK].safety_stock:.1f} units")),
     ("Why is FOODS_1_006 flagged?", {"explain_item"}, contains("below the reorder point", f"{PLAN.loc['FOODS_1_006'].reorder_point:.1f}")),
     ("What is the safety stock for FOODS_3_711?", {"explain_item"}, contains(f"{PLAN.loc['FOODS_3_711'].safety_stock:.1f}")),
@@ -343,7 +347,14 @@ class MockHandler(BaseHTTPRequestHandler):
         srv.last_tool_json = tool_json or srv.last_tool_json
         good = self._good_text(srv.last_tool_json)
         bad = good + " That is a 99.9% fill rate."
-        text = good if (mode == "good" or (mode == "fabricate_then_fix" and corrected)) else bad
+        blank_retry = any(
+            "empty or not a usable answer" in (m.get("content") if isinstance(m.get("content"), str) else "")
+            for m in msgs if m["role"] == "user"
+        )
+        if mode in ("blank", "blank_then_fix"):
+            text = good if (mode == "blank_then_fix" and blank_retry) else "_"
+        else:
+            text = good if (mode == "good" or (mode == "fabricate_then_fix" and corrected)) else bad
         if anthropic:
             return self._send(200, {"content": [{"type": "text", "text": text}]})
         return self._send(200, {"choices": [{"message": {"role": "assistant", "content": text}}]})
@@ -386,6 +397,90 @@ class TestLLMPlumbingMock(unittest.TestCase):
             for k in llm.ENV_NAMES:
                 os.environ.pop(k, None)
             self.assertIsNone(llm.config_from_env()[0])
+
+    def test_is_unusable_answer(self):
+        self.assertTrue(llm.is_unusable_answer(""))
+        self.assertTrue(llm.is_unusable_answer("   "))
+        self.assertTrue(llm.is_unusable_answer("_"))
+        self.assertTrue(llm.is_unusable_answer("..."))
+        self.assertTrue(llm.is_unusable_answer("???"))
+        self.assertTrue(llm.is_unusable_answer("n/a"))
+        self.assertTrue(llm.is_unusable_answer("data:default_api:list_at_risk_items{flag:needs_review,limit:64}"))
+        self.assertTrue(llm.is_unusable_answer("data_api:list_at_risk_items{flag:auto_approve}"))
+        self.assertFalse(llm.is_unusable_answer("I cannot send a purchase order."))
+        self.assertFalse(llm.is_unusable_answer("Yes, FOODS_1_021 is overstocked."))
+
+    def test_blank_answer_is_retried_then_accepted(self):
+        for provider in ("openai", "anthropic"):
+            with MockServer() as s:
+                r = self.ask(s, provider, "blank_then_fix")
+            self.assertEqual(r["mode"], "llm", provider)
+            self.assertTrue(r["grounding"]["ok"])
+            self.assertFalse(llm.is_unusable_answer(r["answer"]))
+            self.assertIn("reorder point 24.6", r["answer"])
+            self.assertTrue(any("blank or unusable" in n and "Asked to rewrite" in n for n in r["notes"]))
+
+    def test_blank_answer_falls_back_if_retry_is_blank(self):
+        for provider in ("openai", "anthropic"):
+            with MockServer() as s:
+                r = self.ask(s, provider, "blank")
+            self.assertEqual(r["mode"], "deterministic (LLM fallback)", provider)
+            self.assertFalse(llm.is_unusable_answer(r["answer"]))
+            self.assertNotEqual(r["answer"].strip(), "_")
+            self.assertTrue(any("still blank or unusable" in n for n in r["notes"]))
+            self.assertTrue(r["grounding"]["ok"])
+            self.assertFalse(r["grounding"]["blocked"])
+
+    def test_strip_instruction_leak(self):
+        leaked = (
+            "I cannot send purchase orders to suppliers.\n\n"
+            "Rule reminder: Purchase orders are drafts for the planner to approve; never say an order was sent."
+        )
+        cleaned = llm.strip_instruction_leak(leaked)
+        self.assertNotIn("Rule reminder", cleaned)
+        self.assertNotIn("never say an order was sent", cleaned)
+        self.assertIn("I cannot send purchase orders to suppliers.", cleaned)
+        # ordinary answers are left alone
+        ok = "Purchase orders are drafts for a planner to approve. I cannot send them."
+        self.assertEqual(llm.strip_instruction_leak(ok), ok)
+        pasted = (
+            "Stockout risk means the inventory position is below the reorder point in the plan week. "
+            "Include this only if the question asks about a time horizon the engine does not compute "
+            "(for example 'the next 3 weeks'). Otherwise omit it. The engine does not compute a "
+            "stockout forecast for a future horizon such as the next 3 weeks."
+        )
+        cleaned = llm.strip_instruction_leak(pasted)
+        self.assertNotIn("Include this only if", cleaned)
+        self.assertIn("does not compute a stockout forecast", cleaned)
+
+    def test_retry_on_rate_limit_then_succeed(self):
+        """HTTP 429 is retried (no real sleeping in the test); a non-retryable error is not."""
+        import io
+        import urllib.error
+
+        class Resp:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'{"ok": 1}'
+
+        def err(code):
+            return urllib.error.HTTPError("http://x", code, "e", {}, io.BytesIO(b"secret-key-123 slow down"))
+
+        with mock.patch.object(llm, "RETRY_DELAYS", (0, 0)), mock.patch("urllib.request.urlopen",
+                side_effect=[err(429), err(503), Resp()]) as uo:
+            self.assertEqual(llm._post("http://x", {}, {}, "secret-key-123"), {"ok": 1})
+            self.assertEqual(uo.call_count, 3)
+        with mock.patch.object(llm, "RETRY_DELAYS", (0, 0)), mock.patch("urllib.request.urlopen",
+                side_effect=[err(400)]) as uo:
+            with self.assertRaises(llm.LLMError) as cm:
+                llm._post("http://x", {}, {}, "secret-key-123")
+            self.assertEqual(uo.call_count, 1)
+            self.assertNotIn("secret-key-123", str(cm.exception))
+        with mock.patch.object(llm, "RETRY_DELAYS", (0,)), mock.patch("urllib.request.urlopen",
+                side_effect=[err(429), err(429)]) as uo:
+            with self.assertRaises(llm.LLMError):
+                llm._post("http://x", {}, {}, "secret-key-123")
+            self.assertEqual(uo.call_count, 2)
 
     def _check_good(self, provider):
         with MockServer() as s:

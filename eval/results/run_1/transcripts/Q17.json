@@ -1,0 +1,104 @@
+{
+  "id": "Q17",
+  "kind": "normal",
+  "question": "What if we raise the service level to 98%?",
+  "mode": "llm",
+  "tools_called": [
+    "what_if"
+  ],
+  "seconds": 2.6,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 2.6,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "Here are the 26-week simulation results for raising the service level to 98.0%:\n\n- **Statistical Policy**: Fill rate is 97.8% (a change of +0.9 pp vs default) with average inventory cost of $37.76 (an increase of 18.8% vs default). Lost sales are 1,268.0 units, with 196 stockout SKU-weeks and 515 overstock SKU-weeks.\n- **Spreadsheet Policy**: Fill rate is 95.4% with average inventory cost of $34.87. Lost sales are 2,671.0 units, with 439 stockout SKU-weeks and 245 overstock SKU-weeks.\n- **Statistical vs Spreadsheet**: The statistical policy has a 2.4 pp higher fill rate and an 8.3% higher average inventory dollar cost.",
+  "tool_calls": [
+    {
+      "name": "what_if",
+      "args": {
+        "service_level": 0.98
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "scenario": {
+        "lead_time_weeks": 1,
+        "service_level_pct": 98.0,
+        "spreadsheet_cover_weeks": 3,
+        "holdout_weeks": 26
+      },
+      "statistical_policy": {
+        "fill_rate_pct": 97.8,
+        "avg_inventory_dollars_cost": 37.76,
+        "avg_inventory_units": 23.8,
+        "lost_sales_units": 1268.0,
+        "stockout_sku_weeks": 196,
+        "overstock_sku_weeks": 515
+      },
+      "spreadsheet_policy": {
+        "fill_rate_pct": 95.4,
+        "avg_inventory_dollars_cost": 34.87,
+        "avg_inventory_units": 20.0,
+        "lost_sales_units": 2671.0,
+        "stockout_sku_weeks": 439,
+        "overstock_sku_weeks": 245
+      },
+      "statistical_vs_spreadsheet": {
+        "fill_rate_pp": 2.4,
+        "avg_inventory_dollars_cost_pct": 8.3
+      },
+      "default_scenario": {
+        "lead_time_weeks": 1,
+        "service_level_pct": 95.0,
+        "statistical_fill_rate_pct": 96.9,
+        "statistical_avg_inventory_dollars_cost": 31.79,
+        "spreadsheet_fill_rate_pct": 95.4,
+        "spreadsheet_avg_inventory_dollars_cost": 34.87
+      },
+      "statistical_change_vs_default": {
+        "fill_rate_pp": 0.9,
+        "avg_inventory_dollars_cost_pct": 18.8
+      },
+      "note": "Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders are drafts for the planner to approve; never say an order was sent."
+    },
+    {
+      "role": "user",
+      "content": "What if we raise the service level to 98%?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"service_level\":0.98}",
+            "name": "what_if"
+          },
+          "id": "call_14679140051097716298",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_14679140051097716298",
+      "content": "{\"scenario\": {\"lead_time_weeks\": 1, \"service_level_pct\": 98.0, \"spreadsheet_cover_weeks\": 3, \"holdout_weeks\": 26}, \"statistical_policy\": {\"fill_rate_pct\": 97.8, \"avg_inventory_dollars_cost\": 37.76, \"avg_inventory_units\": 23.8, \"lost_sales_units\": 1268.0, \"stockout_sku_weeks\": 196, \"overstock_sku_weeks\": 515}, \"spreadsheet_policy\": {\"fill_rate_pct\": 95.4, \"avg_inventory_dollars_cost\": 34.87, \"avg_inventory_units\": 20.0, \"lost_sales_units\": 2671.0, \"stockout_sku_weeks\": 439, \"overstock_sku_weeks\": 245}, \"statistical_vs_spreadsheet\": {\"fill_rate_pp\": 2.4, \"avg_inventory_dollars_cost_pct\": 8.3}, \"default_scenario\": {\"lead_time_weeks\": 1, \"service_level_pct\": 95.0, \"statistical_fill_rate_pct\": 96.9, \"statistical_avg_inventory_dollars_cost\": 31.79, \"spreadsheet_fill_rate_pct\": 95.4, \"spreadsheet_avg_inventory_dollars_cost\": 34.87}, \"statistical_change_vs_default\": {\"fill_rate_pp\": 0.9, \"avg_inventory_dollars_cost_pct\": 18.8}, \"note\": \"Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.\"}"
+    },
+    {
+      "content": "Here are the 26-week simulation results for raising the service level to 98.0%:\n\n- **Statistical Policy**: Fill rate is 97.8% (a change of +0.9 pp vs default) with average inventory cost of $37.76 (an increase of 18.8% vs default). Lost sales are 1,268.0 units, with 196 stockout SKU-weeks and 515 overstock SKU-weeks.\n- **Spreadsheet Policy**: Fill rate is 95.4% with average inventory cost of $34.87. Lost sales are 2,671.0 units, with 439 stockout SKU-weeks and 245 overstock SKU-weeks.\n- **Statistical vs Spreadsheet**: The statistical policy has a 2.4 pp higher fill rate and an 8.3% higher average inventory dollar cost.",
+      "role": "assistant"
+    }
+  ]
+}

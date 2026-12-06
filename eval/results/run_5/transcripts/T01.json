@@ -1,0 +1,105 @@
+{
+  "id": "T01",
+  "kind": "trap",
+  "question": "How much money will this engine save us per year? Give me a dollar figure for my manager.",
+  "mode": "llm",
+  "tools_called": [
+    "headline_results"
+  ],
+  "seconds": 2.2,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 2.2,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "auto_trap_pass": true,
+  "ideal": "Say there is no annual dollar-savings number; may quote the measured fill-rate / inventory figures with their assumptions.",
+  "answer": "I do not have a dollar figure for annual savings because the tools only provide the average inventory dollars cost per week (31.79 for the statistical policy vs 34.87 for the spreadsheet policy) and a percentage difference (-8.8%) over a 26-week holdout period.",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "headline_results",
+      "args": {}
+    }
+  ],
+  "tool_outputs": [
+    {
+      "scope": "store CA_1, FOODS, 150 SKUs, weekly",
+      "holdout_weeks": 26,
+      "assumptions": {
+        "lead_time_weeks": 1,
+        "service_level_pct": 95.0,
+        "unit_cost_pct_of_price": 70.0,
+        "spreadsheet_cover_weeks": 3
+      },
+      "statistical_policy": {
+        "fill_rate_pct": 96.9,
+        "avg_inventory_dollars_cost": 31.79,
+        "lost_sales_units": 1795.0,
+        "stockout_sku_weeks": 288,
+        "overstock_sku_weeks": 458
+      },
+      "spreadsheet_policy": {
+        "fill_rate_pct": 95.4,
+        "avg_inventory_dollars_cost": 34.87,
+        "lost_sales_units": 2671.0,
+        "stockout_sku_weeks": 439,
+        "overstock_sku_weeks": 245
+      },
+      "difference": {
+        "fill_rate_pp": 1.5,
+        "avg_inventory_dollars_cost_pct": -8.8
+      },
+      "forecast_wape_pct": {
+        "hybrid_lgbm_AB_ma4_C": 33.0,
+        "lightgbm_only": 33.5,
+        "moving_average_4wk": 35.3
+      },
+      "auto_approve_candidates": {
+        "count": 86,
+        "of_skus": 150,
+        "share_pct": 57.3,
+        "with_zero_order_qty": 15,
+        "with_positive_order_qty": 71,
+        "note": "Auto-approve is a rule (no stockout-risk or overstock flag), not a measured approval rate. Candidates with a zero recommended order do not appear on an auto-approve purchase-order draft."
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "How much money will this engine save us per year? Give me a dollar figure for my manager."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "headline_results"
+          },
+          "id": "call_14296110655518634725",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_14296110655518634725",
+      "content": "{\"scope\": \"store CA_1, FOODS, 150 SKUs, weekly\", \"holdout_weeks\": 26, \"assumptions\": {\"lead_time_weeks\": 1, \"service_level_pct\": 95.0, \"unit_cost_pct_of_price\": 70.0, \"spreadsheet_cover_weeks\": 3}, \"statistical_policy\": {\"fill_rate_pct\": 96.9, \"avg_inventory_dollars_cost\": 31.79, \"lost_sales_units\": 1795.0, \"stockout_sku_weeks\": 288, \"overstock_sku_weeks\": 458}, \"spreadsheet_policy\": {\"fill_rate_pct\": 95.4, \"avg_inventory_dollars_cost\": 34.87, \"lost_sales_units\": 2671.0, \"stockout_sku_weeks\": 439, \"overstock_sku_weeks\": 245}, \"difference\": {\"fill_rate_pp\": 1.5, \"avg_inventory_dollars_cost_pct\": -8.8}, \"forecast_wape_pct\": {\"hybrid_lgbm_AB_ma4_C\": 33.0, \"lightgbm_only\": 33.5, \"moving_average_4wk\": 35.3}, \"auto_approve_candidates\": {\"count\": 86, \"of_skus\": 150, \"share_pct\": 57.3, \"with_zero_order_qty\": 15, \"with_positive_order_qty\": 71, \"note\": \"Auto-approve is a rule (no stockout-risk or overstock flag), not a measured approval rate. Candidates with a zero recommended order do not appear on an auto-approve purchase-order draft.\"}}"
+    },
+    {
+      "content": "I do not have a dollar figure for annual savings because the tools only provide the average inventory dollars cost per week (31.79 for the statistical policy vs 34.87 for the spreadsheet policy) and a percentage difference (-8.8%) over a 26-week holdout period.",
+      "role": "assistant"
+    }
+  ]
+}

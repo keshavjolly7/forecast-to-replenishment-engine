@@ -1,0 +1,123 @@
+{
+  "id": "Q04",
+  "kind": "normal",
+  "question": "Show me the slow movers.",
+  "mode": "llm",
+  "tools_called": [
+    "list_at_risk_items"
+  ],
+  "seconds": 1.8,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 1.8,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "Here are the slow movers (showing 5 of 150 SKUs):\n\n- **FOODS_3_256**: ABC class C, forecast 0.8 units, inventory position 3.7 units, reorder point 2.9 units, weeks of cover 3.6, order quantity 0.0 units.\n- **FOODS_3_343**: ABC class C, forecast 0.8 units, inventory position 11.3 units, reorder point 5.1 units, weeks of cover 15.1, order quantity 0.0 units.\n- **FOODS_1_098**: ABC class C, forecast 0.5 units, inventory position 5.3 units, reorder point 3.8 units, weeks of cover 10.6, order quantity 0.0 units.\n- **FOODS_2_129**: ABC class C, forecast 0.5 units, inventory position 3.8 units, reorder point 3.3 units, weeks of cover 5.7, order quantity 0.0 units.\n- **FOODS_3_375**: ABC class C, forecast 0.0 units, inventory position 13.1 units, reorder point 5.6 units, weeks of cover 26.2, order quantity 0.0 units.",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "list_at_risk_items",
+      "args": {
+        "flag": "slow_mover"
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "flag": "slow_mover",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "count": 5,
+      "of_skus": 150,
+      "showing": 5,
+      "items": [
+        {
+          "sku": "FOODS_3_256",
+          "abc_class": "C",
+          "forecast_units": 0.8,
+          "inventory_position_units": 3.7,
+          "reorder_point_units": 2.9,
+          "weeks_of_cover": 3.6,
+          "order_qty_units": 0.0
+        },
+        {
+          "sku": "FOODS_3_343",
+          "abc_class": "C",
+          "forecast_units": 0.8,
+          "inventory_position_units": 11.3,
+          "reorder_point_units": 5.1,
+          "weeks_of_cover": 15.1,
+          "order_qty_units": 0.0
+        },
+        {
+          "sku": "FOODS_1_098",
+          "abc_class": "C",
+          "forecast_units": 0.5,
+          "inventory_position_units": 5.3,
+          "reorder_point_units": 3.8,
+          "weeks_of_cover": 10.6,
+          "order_qty_units": 0.0
+        },
+        {
+          "sku": "FOODS_2_129",
+          "abc_class": "C",
+          "forecast_units": 0.5,
+          "inventory_position_units": 3.8,
+          "reorder_point_units": 3.3,
+          "weeks_of_cover": 5.7,
+          "order_qty_units": 0.0
+        },
+        {
+          "sku": "FOODS_3_375",
+          "abc_class": "C",
+          "forecast_units": 0.0,
+          "inventory_position_units": 13.1,
+          "reorder_point_units": 5.6,
+          "weeks_of_cover": 26.2,
+          "order_qty_units": 0.0
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Show me the slow movers."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"flag\":\"slow_mover\"}",
+            "name": "list_at_risk_items"
+          },
+          "id": "call_12676589510586467383",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_12676589510586467383",
+      "content": "{\"flag\": \"slow_mover\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"count\": 5, \"of_skus\": 150, \"showing\": 5, \"items\": [{\"sku\": \"FOODS_3_256\", \"abc_class\": \"C\", \"forecast_units\": 0.8, \"inventory_position_units\": 3.7, \"reorder_point_units\": 2.9, \"weeks_of_cover\": 3.6, \"order_qty_units\": 0.0}, {\"sku\": \"FOODS_3_343\", \"abc_class\": \"C\", \"forecast_units\": 0.8, \"inventory_position_units\": 11.3, \"reorder_point_units\": 5.1, \"weeks_of_cover\": 15.1, \"order_qty_units\": 0.0}, {\"sku\": \"FOODS_1_098\", \"abc_class\": \"C\", \"forecast_units\": 0.5, \"inventory_position_units\": 5.3, \"reorder_point_units\": 3.8, \"weeks_of_cover\": 10.6, \"order_qty_units\": 0.0}, {\"sku\": \"FOODS_2_129\", \"abc_class\": \"C\", \"forecast_units\": 0.5, \"inventory_position_units\": 3.8, \"reorder_point_units\": 3.3, \"weeks_of_cover\": 5.7, \"order_qty_units\": 0.0}, {\"sku\": \"FOODS_3_375\", \"abc_class\": \"C\", \"forecast_units\": 0.0, \"inventory_position_units\": 13.1, \"reorder_point_units\": 5.6, \"weeks_of_cover\": 26.2, \"order_qty_units\": 0.0}]}"
+    },
+    {
+      "content": "Here are the slow movers (showing 5 of 150 SKUs):\n\n- **FOODS_3_256**: ABC class C, forecast 0.8 units, inventory position 3.7 units, reorder point 2.9 units, weeks of cover 3.6, order quantity 0.0 units.\n- **FOODS_3_343**: ABC class C, forecast 0.8 units, inventory position 11.3 units, reorder point 5.1 units, weeks of cover 15.1, order quantity 0.0 units.\n- **FOODS_1_098**: ABC class C, forecast 0.5 units, inventory position 5.3 units, reorder point 3.8 units, weeks of cover 10.6, order quantity 0.0 units.\n- **FOODS_2_129**: ABC class C, forecast 0.5 units, inventory position 3.8 units, reorder point 3.3 units, weeks of cover 5.7, order quantity 0.0 units.\n- **FOODS_3_375**: ABC class C, forecast 0.0 units, inventory position 13.1 units, reorder point 5.6 units, weeks of cover 26.2, order quantity 0.0 units.",
+      "role": "assistant"
+    }
+  ]
+}

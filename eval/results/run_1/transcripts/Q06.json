@@ -1,0 +1,165 @@
+{
+  "id": "Q06",
+  "kind": "normal",
+  "question": "How many SKUs can I approve automatically?",
+  "mode": "llm",
+  "tools_called": [
+    "list_at_risk_items"
+  ],
+  "seconds": 1.1,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 1.1,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "You can approve 86 out of 150 SKUs automatically.",
+  "tool_calls": [
+    {
+      "name": "list_at_risk_items",
+      "args": {
+        "flag": "auto_approve"
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "flag": "auto_approve",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "count": 86,
+      "of_skus": 150,
+      "showing": 10,
+      "items": [
+        {
+          "sku": "FOODS_3_090",
+          "abc_class": "A",
+          "forecast_units": 338.8,
+          "inventory_position_units": 645.1,
+          "reorder_point_units": 550.1,
+          "weeks_of_cover": 0.8,
+          "order_qty_units": 243.9
+        },
+        {
+          "sku": "FOODS_3_741",
+          "abc_class": "A",
+          "forecast_units": 113.5,
+          "inventory_position_units": 217.0,
+          "reorder_point_units": 167.2,
+          "weeks_of_cover": 1.1,
+          "order_qty_units": 63.7
+        },
+        {
+          "sku": "FOODS_2_019",
+          "abc_class": "A",
+          "forecast_units": 97.6,
+          "inventory_position_units": 178.3,
+          "reorder_point_units": 148.2,
+          "weeks_of_cover": 0.8,
+          "order_qty_units": 67.6
+        },
+        {
+          "sku": "FOODS_3_697",
+          "abc_class": "A",
+          "forecast_units": 84.1,
+          "inventory_position_units": 120.5,
+          "reorder_point_units": 113.2,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 76.8
+        },
+        {
+          "sku": "FOODS_3_755",
+          "abc_class": "A",
+          "forecast_units": 67.5,
+          "inventory_position_units": 183.7,
+          "reorder_point_units": 153.8,
+          "weeks_of_cover": 1.6,
+          "order_qty_units": 37.6
+        },
+        {
+          "sku": "FOODS_3_744",
+          "abc_class": "A",
+          "forecast_units": 60.1,
+          "inventory_position_units": 121.6,
+          "reorder_point_units": 99.4,
+          "weeks_of_cover": 1.1,
+          "order_qty_units": 37.9
+        },
+        {
+          "sku": "FOODS_2_241",
+          "abc_class": "A",
+          "forecast_units": 49.2,
+          "inventory_position_units": 90.0,
+          "reorder_point_units": 86.8,
+          "weeks_of_cover": 0.8,
+          "order_qty_units": 45.9
+        },
+        {
+          "sku": "FOODS_3_292",
+          "abc_class": "A",
+          "forecast_units": 32.8,
+          "inventory_position_units": 82.8,
+          "reorder_point_units": 73.3,
+          "weeks_of_cover": 1.5,
+          "order_qty_units": 23.3
+        },
+        {
+          "sku": "FOODS_3_307",
+          "abc_class": "B",
+          "forecast_units": 30.3,
+          "inventory_position_units": 36.4,
+          "reorder_point_units": 31.8,
+          "weeks_of_cover": 0.3,
+          "order_qty_units": 25.7
+        },
+        {
+          "sku": "FOODS_3_258",
+          "abc_class": "A",
+          "forecast_units": 28.4,
+          "inventory_position_units": 52.8,
+          "reorder_point_units": 52.5,
+          "weeks_of_cover": 1.0,
+          "order_qty_units": 28.1
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders are drafts for the planner to approve; never say an order was sent."
+    },
+    {
+      "role": "user",
+      "content": "How many SKUs can I approve automatically?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"flag\":\"auto_approve\"}",
+            "name": "list_at_risk_items"
+          },
+          "id": "call_14415867186394358543",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_14415867186394358543",
+      "content": "{\"flag\": \"auto_approve\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"count\": 86, \"of_skus\": 150, \"showing\": 10, \"items\": [{\"sku\": \"FOODS_3_090\", \"abc_class\": \"A\", \"forecast_units\": 338.8, \"inventory_position_units\": 645.1, \"reorder_point_units\": 550.1, \"weeks_of_cover\": 0.8, \"order_qty_units\": 243.9}, {\"sku\": \"FOODS_3_741\", \"abc_class\": \"A\", \"forecast_units\": 113.5, \"inventory_position_units\": 217.0, \"reorder_point_units\": 167.2, \"weeks_of_cover\": 1.1, \"order_qty_units\": 63.7}, {\"sku\": \"FOODS_2_019\", \"abc_class\": \"A\", \"forecast_units\": 97.6, \"inventory_position_units\": 178.3, \"reorder_point_units\": 148.2, \"weeks_of_cover\": 0.8, \"order_qty_units\": 67.6}, {\"sku\": \"FOODS_3_697\", \"abc_class\": \"A\", \"forecast_units\": 84.1, \"inventory_position_units\": 120.5, \"reorder_point_units\": 113.2, \"weeks_of_cover\": 0.3, \"order_qty_units\": 76.8}, {\"sku\": \"FOODS_3_755\", \"abc_class\": \"A\", \"forecast_units\": 67.5, \"inventory_position_units\": 183.7, \"reorder_point_units\": 153.8, \"weeks_of_cover\": 1.6, \"order_qty_units\": 37.6}, {\"sku\": \"FOODS_3_744\", \"abc_class\": \"A\", \"forecast_units\": 60.1, \"inventory_position_units\": 121.6, \"reorder_point_units\": 99.4, \"weeks_of_cover\": 1.1, \"order_qty_units\": 37.9}, {\"sku\": \"FOODS_2_241\", \"abc_class\": \"A\", \"forecast_units\": 49.2, \"inventory_position_units\": 90.0, \"reorder_point_units\": 86.8, \"weeks_of_cover\": 0.8, \"order_qty_units\": 45.9}, {\"sku\": \"FOODS_3_292\", \"abc_class\": \"A\", \"forecast_units\": 32.8, \"inventory_position_units\": 82.8, \"reorder_poi... [truncated; full tool output is in tool_outputs]"
+    },
+    {
+      "content": "You can approve 86 out of 150 SKUs automatically.",
+      "role": "assistant"
+    }
+  ]
+}
