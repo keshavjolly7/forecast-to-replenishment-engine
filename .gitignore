@@ -41,3 +41,6 @@ desktop.ini
 .idea/
 *.tmp
 ~$*
+
+# Streamlit secrets (a real API key goes here locally or in Streamlit Cloud, never in git)
+.streamlit/secrets.toml

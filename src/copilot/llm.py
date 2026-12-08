@@ -127,8 +127,19 @@ def _read_env_file() -> dict:
     return out
 
 
+_OVERRIDE: dict | None = None
+
+
+def set_config_override(conf: dict | None) -> None:
+    """Used only by the public demo app, which reads its key from Streamlit secrets (not the environment)."""
+    global _OVERRIDE
+    _OVERRIDE = dict(conf) if conf else None
+
+
 def config_from_env() -> tuple[dict | None, str]:
     """Return (config, reason). config is None when LLM mode is off; reason says why."""
+    if _OVERRIDE:
+        return dict(_OVERRIDE), "ok"
     file_vals = _read_env_file()
     get = lambda k: os.environ.get(k) or file_vals.get(k)  # real env wins over .env
     key = get("COPILOT_API_KEY")

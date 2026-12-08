@@ -1,5 +1,5 @@
-# Python 3.11-3.13. These are the exact versions that produced the published results
-# (built and tested with Python 3.13). requirements-lock.txt pins every sub-dependency too.
+# Python 3.12 or 3.13 (numpy 2.5 needs 3.12+). These are the exact versions that produced the published results
+# (built with Python 3.13; the app and tests were also run on 3.12). requirements-lock.txt pins every sub-dependency too.
 pandas==3.1.1
 numpy==2.5.5
 pyarrow==26.0.1

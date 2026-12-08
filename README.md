@@ -324,7 +324,7 @@ The 26 of 26 is on a narrow job (about 100 words built from a small facts sheet,
 * PO totals are computed per line in whole units and cents, summed.
 
 ## Run it yourself (Windows)
-You need Python 3.11-3.13 from python.org (tick "Add python.exe to PATH" during install). Open PowerShell in the project folder:
+You need Python 3.12 or 3.13 from python.org (tick "Add python.exe to PATH" during install). Open PowerShell in the project folder:
 ```
 python -m venv .venv
 .venv\Scripts\activate

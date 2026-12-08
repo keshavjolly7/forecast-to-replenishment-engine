@@ -24,7 +24,9 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from copilot import answer as copilot_answer  # noqa: E402
+from copilot import demo_llm  # noqa: E402
 from copilot import llm as copilot_llm  # noqa: E402
+import demo_guard  # noqa: E402
 
 TABLES = ROOT / "outputs" / "tables"
 
@@ -58,6 +60,9 @@ FLAG_LABEL = {
     "slow_mover": "Slow mover",
     "ok": "No flag",
 }
+
+guard = demo_guard.shared_guard()
+demo_llm.install(guard)   # key from Streamlit secrets or env; no key = no-key mode
 
 st.set_page_config(
     page_title="Forecast-to-Replenishment Engine",
@@ -639,13 +644,16 @@ with tab_copilot:
     conf, why = copilot_llm.config_from_env()
     if conf:
         st.info(
-            f"LLM mode on ({conf['provider']}, model {conf['model']}). "
-            "Answers are checked; if a number is not in tool output the app shows the deterministic answer instead."
+            f"AI mode is on (model {conf['model']}). Answers are checked; if a number is not in tool output, "
+            "or a limit is reached, or the model is slow or fails, the app shows the no-key answer instead. "
+            f"{demo_guard.FREE_TIER_NOTE} "
+            f"Limits for this public demo: {guard.session_cap} AI answers per visit, "
+            f"{guard.cooldown_s:.0f} seconds between them, and a shared daily cap."
         )
     else:
         st.info(
-            f"No-key mode: the wording is templated from tool output ({why}). "
-            "The numbers are still computed live by the tools. See the README to add your own key."
+            f"{demo_guard.NO_KEY_NOTE} The wording is templated from tool output and the numbers are still computed live by the tools. "
+            "To use an AI model on your own machine, see the README."
         )
 
     st.caption("Try an example, or type a question about a SKU, a risk list, a what-if, or a purchase order.")
@@ -665,7 +673,7 @@ with tab_copilot:
         q = typed.strip()
     if q:
         with st.spinner("Calling tools..."):
-            st.session_state["copilot_last"] = (q, copilot_answer(q))
+            st.session_state["copilot_last"] = (q, demo_llm.answer_for_demo(q, st.session_state, guard, copilot_answer))
 
     if "copilot_last" in st.session_state:
         q_show, res = st.session_state["copilot_last"]
