@@ -1,5 +1,9 @@
 # Forecast-to-Replenishment Engine with planner copilot
 
+**[Open the live demo](https://replenishment-engine.streamlit.app/)**. There's nothing to install.
+
+The free host sleeps when idle, so the first visit may take about a minute to wake. The AI copilot runs on Google's free Gemini tier with a per-visit limit; every number in its answer is checked against tool output, and it falls back to a no-AI answer when needed.
+
 Turns a weekly demand forecast into **what to order, how much, and why** for each item, then tests that ordering policy against a common spreadsheet rule on real held-out Walmart sales data.
 
 ## The business problem

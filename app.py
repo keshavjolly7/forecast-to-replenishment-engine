@@ -97,6 +97,18 @@ def load(name):
     return pd.read_csv(path) if path.exists() else None
 
 
+def load_backing(row_id):
+    """One row of outputs/tables/backing_stats.csv (95% intervals and paired tests), or None."""
+    t = load("backing_stats.csv")
+    if t is None or row_id not in set(t["id"]):
+        return None
+    return t.set_index("id").loc[row_id]
+
+
+def _money_signed(x):
+    return f"-${abs(x):.2f}" if x < 0 else f"+${x:.2f}"
+
+
 def policy_name(code):
     return POLICY_LABEL.get(code, code)
 
@@ -175,7 +187,6 @@ with tab_results:
     if sim is not None:
         sim_idx = sim.set_index("policy")
         dos, stat = sim_idx.loc["days_of_supply"], sim_idx.loc["statistical"]
-        inv_cut = (dos.avg_inventory_dollars_cost - stat.avg_inventory_dollars_cost) / dos.avg_inventory_dollars_cost
         fill_pp = (stat.fill_rate - dos.fill_rate) * 100
         stock_delta = int(stat.stockout_sku_weeks - dos.stockout_sku_weeks)
 
@@ -185,11 +196,13 @@ with tab_results:
             f"{stat.fill_rate:.1%}",
             f"{fill_pp:+.1f} pp vs spreadsheet ({dos.fill_rate:.1%})",
         )
+        # No percentage delta here: the inventory difference at lead time 1 week is not statistically
+        # significant (backing_stats.csv, id inv_diff_L1). Show both dollar figures and say so in plain words.
         k2.metric(
             "Inventory $ per SKU (at cost)",
             f"${stat.avg_inventory_dollars_cost:.2f}",
-            f"{-inv_cut:.1%} vs spreadsheet (${dos.avg_inventory_dollars_cost:.2f})",
-            delta_color="inverse",
+            f"spreadsheet: ${dos.avg_inventory_dollars_cost:.2f}",
+            delta_color="off",
         )
         k3.metric(
             "Stockout SKU-weeks",
@@ -204,6 +217,14 @@ with tab_results:
                 "Auto-approve share",
                 f"{share:.1%}",
                 f"{n_auto} of {len(plan)} SKUs",
+            )
+        inv_ev = load_backing("inv_diff_L1")
+        if inv_ev is not None:
+            st.caption(
+                f"Inventory $ per SKU: ${stat.avg_inventory_dollars_cost:.2f} vs ${dos.avg_inventory_dollars_cost:.2f} for the spreadsheet rule. "
+                f"About the same: the difference is not statistically significant "
+                f"(95% interval {_money_signed(inv_ev.ci95_low)} to {_money_signed(inv_ev.ci95_high)} per SKU, p = {inv_ev.p_value:.2f}; "
+                "outputs/tables/backing_stats.csv, id inv_diff_L1)."
             )
         st.caption(
             "Deltas compare the statistical policy with the 3-week spreadsheet rule over the same 26 weeks. "

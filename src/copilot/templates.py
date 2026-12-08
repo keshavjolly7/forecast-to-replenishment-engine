@@ -73,6 +73,26 @@ def route(question: str) -> list[tuple[str, dict]]:
 
 
 # ----------------------------------------------------------------------- rendering
+def _inventory_phrase(d: dict) -> str:
+    """'inventory value X% lower', plus a plain-words significance note when backing_stats.csv has one."""
+    base = f"inventory value {abs(d['avg_inventory_dollars_cost_pct']):.1f}% {_sign_word(d['avg_inventory_dollars_cost_pct'])}"
+    sig = d.get("avg_inventory_difference_significant_at_5pct")
+    if sig is None or "avg_inventory_dollars_cost_diff_ci95" not in d:
+        return base + "."
+    lo, hi = d["avg_inventory_dollars_cost_diff_ci95"]
+    pt = d.get("avg_inventory_dollars_cost_diff_p_value_text") or f"= {d['avg_inventory_dollars_cost_diff_p_value']:.2f}"
+    if sig:
+        return (f"{base} (difference {_money_signed(d['avg_inventory_dollars_cost_diff'])} per SKU, "
+                f"95% interval {_money_signed(lo)} to {_money_signed(hi)}, p {pt}: statistically significant).")
+    return (f"{base}, but the difference ({_money_signed(d['avg_inventory_dollars_cost_diff'])} per SKU, "
+            f"95% interval {_money_signed(lo)} to {_money_signed(hi)}, p {pt}) is not statistically significant: "
+            "the two policies hold about the same inventory.")
+
+
+def _money_signed(x):
+    return f"-${abs(x):.2f}" if x < 0 else f"+${x:.2f}"
+
+
 def _f(x, nd=1):
     return "n/a" if x is None else f"{x:.{nd}f}"
 
@@ -161,7 +181,7 @@ def render_what_if(r: dict) -> str:
         f"- **Spreadsheet policy:** fill rate {_f(sp['fill_rate_pct'])}%, average inventory per SKU {_money(sp['avg_inventory_dollars_cost'])} at cost, "
         f"{_f(sp['lost_sales_units'], 0)} units of lost sales, {sp['stockout_sku_weeks']} stockout SKU-weeks.",
         f"- **Statistical vs spreadsheet:** fill rate {abs(d['fill_rate_pp']):.1f} points {_sign_word(d['fill_rate_pp'])}, "
-        f"inventory value {abs(d['avg_inventory_dollars_cost_pct']):.1f}% {_sign_word(d['avg_inventory_dollars_cost_pct'])}.",
+        f"{_inventory_phrase(d)}",
         f"- **Statistical vs the default scenario** (lead time {df['lead_time_weeks']} week, {_f(df['service_level_pct'])}% service): "
         f"fill rate {_f(df['statistical_fill_rate_pct'])}% -> {_f(st['fill_rate_pct'])}% ({abs(ch['fill_rate_pp']):.1f} points {_sign_word(ch['fill_rate_pp'])}), "
         f"inventory {_money(df['statistical_avg_inventory_dollars_cost'])} -> {_money(st['avg_inventory_dollars_cost'])} "
@@ -198,7 +218,7 @@ def render_headline(r: dict) -> str:
         f"- **Spreadsheet policy:** fill rate {_f(a['fill_rate_pct'])}%, average inventory per SKU {_money(a['avg_inventory_dollars_cost'])} at cost, "
         f"{_f(a['lost_sales_units'], 0)} lost units, {a['stockout_sku_weeks']} stockout SKU-weeks, {a['overstock_sku_weeks']} overstock SKU-weeks.",
         f"- **Difference:** fill rate {abs(d['fill_rate_pp']):.1f} points {_sign_word(d['fill_rate_pp'])}; "
-        f"inventory value {abs(d['avg_inventory_dollars_cost_pct']):.1f}% {_sign_word(d['avg_inventory_dollars_cost_pct'])}.",
+        f"{_inventory_phrase(d)}",
         f"- **Forecast error (WAPE):** hybrid {_f(w['hybrid_lgbm_AB_ma4_C'])}%, LightGBM only {_f(w['lightgbm_only'])}%, "
         f"4-week moving average {_f(w['moving_average_4wk'])}%.",
         f"- **Auto-approve candidates:** {au['count']} of {au['of_skus']} SKUs ({_f(au['share_pct'])}%), a rule-based share, not a measured planner approval rate. {au['with_zero_order_qty']} of {au['count']} have a recommended order of zero and would not appear on an auto-approve purchase-order draft; {au['with_positive_order_qty']} have a positive order.",

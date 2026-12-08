@@ -16,8 +16,12 @@ D = ROOT / "powerbi" / "data"
 T = ROOT / "outputs" / "tables"
 rd = lambda n: pd.read_csv(D / f"{n}.csv")
 if not (D / "fact_sim_weekly.csv").exists():
-    sys.exit("Power BI tables not built yet. Put the M5 files in data/raw/ (see data/README.md), "
-             "then run: python src/run_all.py")
+    _msg = ("Power BI tables not built yet. Put the M5 files in data/raw/ (see data/README.md), "
+            "then run: python src/run_all.py")
+    if __name__ == "__main__":
+        sys.exit(_msg)
+    import pytest  # noqa: E402
+    pytest.skip(_msg, allow_module_level=True)
 
 
 class StarSchema(unittest.TestCase):

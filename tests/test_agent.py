@@ -39,6 +39,16 @@ from agent import replay as rp  # noqa: E402
 from agent import weekly_run as wr  # noqa: E402
 from copilot import llm  # noqa: E402
 
+_need = [cfg.PROCESSED / "holdout_forecasts.parquet", cfg.PROCESSED / "weekly_sales.parquet",
+         cfg.OUT_TABLES / "replenishment_plan.csv", cfg.OUT_TABLES / "forecast_error_sigma.csv"]
+if not all(p.exists() for p in _need):
+    _msg = ("Result tables not built yet. Put the M5 files in data/raw/ (see data/README.md), "
+            "then run: python src/run_all.py")
+    if __name__ == "__main__":
+        sys.exit(_msg)
+    import pytest  # noqa: E402
+    pytest.skip(_msg, allow_module_level=True)
+
 INP = pw.load_inputs()
 WEEKS = pw.holdout_weeks(INP)
 FULL1 = rp.full_sim(INP, 1)

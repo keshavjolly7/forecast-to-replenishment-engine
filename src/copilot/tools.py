@@ -86,6 +86,28 @@ def _plan_week_label(plan: pd.DataFrame) -> dict:
 
 
 # ----------------------------------------------------------------- tool 0: headline
+def _inventory_evidence(row_id: str) -> dict:
+    """Paired-test evidence for an inventory difference, read from outputs/tables/backing_stats.csv.
+
+    Added so an answer can say whether an inventory difference is statistically significant.
+    Returns {} if the file or row is missing (the answer then makes no significance statement)."""
+    path = cfg.OUT_TABLES / "backing_stats.csv"
+    if not path.exists():
+        return {}
+    t = pd.read_csv(path).set_index("id")
+    if row_id not in t.index:
+        return {}
+    r = t.loc[row_id]
+    p = float(r["p_value"])
+    return {
+        "avg_inventory_dollars_cost_diff": _r(float(r["estimate"])),
+        "avg_inventory_dollars_cost_diff_ci95": [_r(float(r["ci95_low"])), _r(float(r["ci95_high"]))],
+        "avg_inventory_dollars_cost_diff_p_value": _r(p, 2),
+        "avg_inventory_dollars_cost_diff_p_value_text": (f"= {p:.2f}" if p >= 0.01 else "< 0.0001"),
+        "avg_inventory_difference_significant_at_5pct": bool(p < 0.05),
+    }
+
+
 def headline_results() -> dict:
     """Headline numbers from the 26-week holdout (same tables the README uses)."""
     d = _data()
@@ -118,6 +140,7 @@ def headline_results() -> dict:
         "difference": {
             "fill_rate_pp": _r((s.fill_rate - a.fill_rate) * 100, 1),
             "avg_inventory_dollars_cost_pct": _r((s.avg_inventory_dollars_cost / a.avg_inventory_dollars_cost - 1) * 100, 1),
+            **_inventory_evidence("inv_diff_L1"),
         },
         "forecast_wape_pct": {
             "hybrid_lgbm_AB_ma4_C": _pct(m.loc["hybrid", "WAPE"]),
@@ -308,6 +331,7 @@ def what_if(lead_time: float = None, service_level: float = None) -> dict:
         "statistical_vs_spreadsheet": {
             "fill_rate_pp": _r((b.fill_rate - a.fill_rate) * 100, 1),
             "avg_inventory_dollars_cost_pct": _r((b.avg_inventory_dollars_cost / a.avg_inventory_dollars_cost - 1) * 100, 1),
+            **(_inventory_evidence(f"inv_diff_L{L}") if abs(float(sl) - float(cfg.SERVICE_LEVEL)) < 1e-9 else {}),
         },
         "default_scenario": {"lead_time_weeks": cfg.LEAD_TIME_WEEKS, "service_level_pct": _pct(cfg.SERVICE_LEVEL, 1),
                              "statistical_fill_rate_pct": _pct(b0.fill_rate),

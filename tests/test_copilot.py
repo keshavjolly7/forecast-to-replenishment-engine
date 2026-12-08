@@ -30,8 +30,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 if not (ROOT / "outputs" / "tables" / "replenishment_plan.csv").exists():
-    sys.exit("Results not built yet. Put the M5 files in data/raw/ (see data/README.md), "
-             "then run: python src/run_all.py")
+    _msg = ("Results not built yet. Put the M5 files in data/raw/ (see data/README.md), "
+            "then run: python src/run_all.py")
+    if __name__ == "__main__":
+        sys.exit(_msg)
+    import pytest  # noqa: E402
+    pytest.skip(_msg, allow_module_level=True)
 
 import pandas as pd  # noqa: E402
 

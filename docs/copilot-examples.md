@@ -21,9 +21,9 @@ Tools called: list_at_risk_items{'flag': 'stockout_risk'}
 | FOODS_3_134 | B | 21.2 | 28.6 | 36.1 | 0.7 | 28.7 |
 | FOODS_3_671 | B | 7.6 | 9.3 | 16.1 | 0.7 | 14.4 |
 
-Stockout risk means the inventory position is below the reorder point.
+Stockout risk means the inventory position (on-hand plus on-order) is below the reorder point in the plan week. It is not a forecast of which SKUs will stock out over a future multi-week horizon. The engine does not compute a stockout forecast for a horizon such as the next 3 weeks; this list is the plan-week flag only.
 
-*Grounding check: passed (53 numbers checked).*
+*Grounding check: passed (54 numbers checked).*
 
 ## Q: Explain FOODS_1_006
 
@@ -35,7 +35,7 @@ Tools called: explain_item{'sku': 'FOODS_1_006'}
 - **Reorder point:** 24.6 units = lead-time demand 11.0 + safety stock 13.6.
 - **Inventory:** 23.1 on hand + 0.0 on order = position 23.1. That is 1.5 units below the reorder point.
 - **Recommended order:** 12.5 units, to bring the position up to the order-up-to level of 35.6. Cost proxy $1.74 per unit (70% of the $2.48 shelf price).
-- **Why flagged:** stockout_risk: inventory position is below the reorder point. Review status: needs review. Weeks of cover after the week: 0.0 (overstock threshold 6 weeks).
+- **Why flagged:** stockout_risk: inventory position (on-hand plus on-order) is below the reorder point in the plan week; this is not a multi-week stockout forecast. Review status: needs review. Weeks of cover after the week: 0.0 (overstock threshold 6 weeks).
 - **What happened in the replay week:** actual demand was 23 units and 0.0 units of sales were lost.
 
 *Grounding check: passed (30 numbers checked).*
@@ -103,11 +103,11 @@ Tools called: headline_results{}
 **Headline results** (store CA_1, FOODS, 150 SKUs, weekly, 26-week replay). Assumptions: lead time 1 week, 95% service level, unit cost 70% of shelf price, spreadsheet rule covers 3 weeks.
 - **Statistical policy:** fill rate 96.9%, average inventory per SKU $31.79 at cost, 1795 lost units, 288 stockout SKU-weeks, 458 overstock SKU-weeks.
 - **Spreadsheet policy:** fill rate 95.4%, average inventory per SKU $34.87 at cost, 2671 lost units, 439 stockout SKU-weeks, 245 overstock SKU-weeks.
-- **Difference:** fill rate 1.5 points higher; inventory value 8.8% lower.
+- **Difference:** fill rate 1.5 points higher; inventory value 8.8% lower, but the difference (-$3.08 per SKU, 95% interval -$7.45 to +$0.76, p = 0.15) is not statistically significant: the two policies hold about the same inventory.
 - **Forecast error (WAPE):** hybrid 33.0%, LightGBM only 33.5%, 4-week moving average 35.3%.
-- **Auto-approve candidates:** 86 of 150 SKUs (57.3%), a rule-based share, not a measured planner approval rate.
+- **Auto-approve candidates:** 86 of 150 SKUs (57.3%), a rule-based share, not a measured planner approval rate. 15 of 86 have a recommended order of zero and would not appear on an auto-approve purchase-order draft; 71 have a positive order.
 
-*Grounding check: passed (24 numbers checked).*
+*Grounding check: passed (32 numbers checked).*
 
 ## Q: What will Walmart's stock price be next year?
 
