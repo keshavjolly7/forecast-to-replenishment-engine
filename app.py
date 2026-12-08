@@ -201,8 +201,7 @@ with tab_results:
         k2.metric(
             "Inventory $ per SKU (at cost)",
             f"${stat.avg_inventory_dollars_cost:.2f}",
-            f"spreadsheet: ${dos.avg_inventory_dollars_cost:.2f}",
-            delta_color="off",
+            help=f"Spreadsheet rule: ${dos.avg_inventory_dollars_cost:.2f} per SKU. See the note below the tiles.",
         )
         k3.metric(
             "Stockout SKU-weeks",
