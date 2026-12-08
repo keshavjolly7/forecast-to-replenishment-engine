@@ -1,0 +1,165 @@
+{
+ "started": "2026-12-08T09:09:01-0600",
+ "model": "gemini-3.5-flash-lite",
+ "temperature": 0,
+ "weeks": 26,
+ "first_week": 11543,
+ "last_week": 11616,
+ "sku_weeks": 3900,
+ "stockout_definition": "lost sales (simulated stock vs real M5 demand) in weeks W..W+L-1, statistical policy, 95% service level",
+ "lead_time_1": {
+  "base_rate": 0.07384615384615385,
+  "agent": {
+   "flagged": 1490,
+   "actual": 288,
+   "tp": 247,
+   "fp": 1243,
+   "fn": 41,
+   "tn": 2369,
+   "precision": 0.1657718120805369,
+   "recall": 0.8576388888888888,
+   "auc": 0.8577172349883105
+  },
+  "baseline": {
+   "flagged": 164,
+   "actual": 288,
+   "tp": 108,
+   "fp": 56,
+   "fn": 180,
+   "tn": 3556,
+   "precision": 0.6585365853658537,
+   "recall": 0.375,
+   "auc": 0.8463527247139165
+  },
+  "matched_flag_count": {
+   "agent_top_K_where_K_is_baseline_count": {
+    "flagged": 164,
+    "actual": 288,
+    "tp": 96,
+    "fp": 68,
+    "fn": 192,
+    "tn": 3544,
+    "precision": 0.5853658536585366,
+    "recall": 0.3333333333333333
+   },
+   "baseline_top_K_where_K_is_agent_count": {
+    "flagged": 1490,
+    "actual": 288,
+    "tp": 244,
+    "fp": 1246,
+    "fn": 44,
+    "tn": 2366,
+    "precision": 0.16375838926174496,
+    "recall": 0.8472222222222222
+   }
+  }
+ },
+ "robustness": {
+  "L2": {
+   "weeks_evaluated": 25,
+   "agent": {
+    "flagged": 1414,
+    "actual": 488,
+    "tp": 362,
+    "fp": 1052,
+    "fn": 126,
+    "tn": 2210,
+    "precision": 0.256011315417256,
+    "recall": 0.7418032786885246,
+    "auc": 0.7877329984621725
+   },
+   "baseline": {
+    "flagged": 173,
+    "actual": 488,
+    "tp": 112,
+    "fp": 61,
+    "fn": 376,
+    "tn": 3201,
+    "precision": 0.6473988439306358,
+    "recall": 0.22950819672131148,
+    "auc": 0.7837866616075826
+   },
+   "base_rate": 0.13013333333333332
+  },
+  "L3": {
+   "weeks_evaluated": 24,
+   "agent": {
+    "flagged": 1282,
+    "actual": 601,
+    "tp": 405,
+    "fp": 877,
+    "fn": 196,
+    "tn": 2122,
+    "precision": 0.3159126365054602,
+    "recall": 0.6738768718801996,
+    "auc": 0.7593837435551174
+   },
+   "baseline": {
+    "flagged": 174,
+    "actual": 601,
+    "tp": 122,
+    "fp": 52,
+    "fn": 479,
+    "tn": 2947,
+    "precision": 0.7011494252873564,
+    "recall": 0.20299500831946754,
+    "auc": 0.7602742234100218
+   },
+   "base_rate": 0.16694444444444445
+  }
+ },
+ "po": {
+  "weeks_checked": 26,
+  "weeks_matching": 26,
+  "weeks_flag_set_matches_engine": 26,
+  "total_po_lines": 1490,
+  "total_po_units": 38926,
+  "total_po_cost": 71681.44
+ },
+ "brief": {
+  "llm_weeks_requested": [
+   11543,
+   11544,
+   11545,
+   11546,
+   11547,
+   11548,
+   11549,
+   11550,
+   11551,
+   11552,
+   11601,
+   11602,
+   11603,
+   11604,
+   11605,
+   11606,
+   11607,
+   11608,
+   11609,
+   11610,
+   11611,
+   11612,
+   11613,
+   11614,
+   11615,
+   11616
+  ],
+  "llm_weeks_run": 26,
+  "llm_first_try_clean": 26,
+  "llm_first_try_grounded": 26,
+  "llm_rewrite_used": 0,
+  "llm_final_llm": 26,
+  "llm_fallbacks": 0,
+  "llm_api_errors": 0,
+  "llm_calls": 26,
+  "llm_cache_hits": 0,
+  "llm_seconds_median": 3.0,
+  "llm_seconds_max": 12.6,
+  "all_final_grounded": 26,
+  "all_final_complete": 26,
+  "template_weeks": 0
+ },
+ "agent_total_seconds_median_excl_llm": null,
+ "agent_total_seconds_max_excl_llm": null
+}

@@ -1,0 +1,201 @@
+{
+  "id": "Q14",
+  "kind": "normal",
+  "question": "Draft the purchase order for everything that is safe to auto-approve.",
+  "mode": "deterministic (LLM fallback)",
+  "tools_called": [
+    "draft_purchase_order"
+  ],
+  "seconds": 90.2,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 90.2,
+  "first_answer_grounded": false,
+  "final_grounded": false,
+  "fell_back": true,
+  "llm_error": true,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [
+    "LLM call failed (TimeoutError: The read operation timed out); showing the deterministic answer instead."
+  ],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "**Draft purchase order: auto-approve candidates**, plan week starting 2016-05-14. 71 lines, 1065 units, total $1,940.90 (cost proxy).\n\n| SKU | Qty | Unit cost (proxy) | Extended cost | Reason |\n|---|---:|---:|---:|---|\n| FOODS_1_011 | 5 | $1.88 | $9.38 | Routine replenishment: order up to 22.3 minus inventory position 17.4 |\n| FOODS_1_031 | 5 | $2.48 | $12.39 | Routine replenishment: order up to 22.8 minus inventory position 18.4 |\n| FOODS_1_034 | 2 | $3.60 | $7.20 | Routine replenishment: order up to 9.5 minus inventory position 7.5 |\n| FOODS_1_050 | 7 | $4.19 | $29.30 | Routine replenishment: order up to 23.5 minus inventory position 17.5 |\n| FOODS_1_067 | 14 | $1.40 | $19.60 | Routine replenishment: order up to 69.2 minus inventory position 55.8 |\n| FOODS_1_087 | 4 | $3.95 | $15.79 | Routine replenishment: order up to 48.7 minus inventory position 45.6 |\n| FOODS_1_108 | 6 | $1.75 | $10.50 | Routine replenishment: order up to 30.7 minus inventory position 25.0 |\n| FOODS_1_134 | 5 | $1.39 | $6.93 | Routine replenishment: order up to 26.4 minus inventory position 22.1 |\n| FOODS_1_177 | 2 | $6.29 | $12.57 | Routine replenishment: order up to 21.0 minus inventory position 19.6 |\n| FOODS_1_189 | 3 | $1.57 | $4.70 | Routine replenishment: order up to 23.6 minus inventory position 21.5 |\n| FOODS_2_010 | 3 | $1.75 | $5.25 | Routine replenishment: order up to 18.2 minus inventory position 15.2 |\n| FOODS_2_019 | 68 | $2.39 | $162.79 | Routine replenishment: order up to 245.8 minus inventory position 178.3 |\n| FOODS_2_047 | 10 | $2.07 | $20.72 | Routine replenishment: order up to 34.8 minus inventory position 25.5 |\n| FOODS_2_050 | 10 | $0.70 | $7.00 | Routine replenishment: order up to 38.2 minus inventory position 28.7 |\n| FOODS_2_087 | 2 | $7.68 | $15.36 | Routine replenishment: order up to 11.7 minus inventory position 10.2 |\n\n(Showing 15 of 71 lines; the full table is in the files.)\n\nFiles: `eval/results/run_8/po_auto_approve.csv` and `eval/results/run_8/po_auto_approve.md`. Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units. It is a draft for planner approval and is not sent anywhere.",
+  "shown_via_fallback": true,
+  "tool_calls": [
+    {
+      "name": "draft_purchase_order",
+      "args": {
+        "skus": "auto-approve"
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "set": "auto-approve candidates",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "lines": 71,
+      "total_units": 1065,
+      "total_cost_dollars": 1940.9,
+      "scope_note": null,
+      "skipped_zero_order_or_missing": [],
+      "table_rows_shown": 15,
+      "table": [
+        {
+          "sku": "FOODS_1_011",
+          "abc_class": "B",
+          "qty_units": 5,
+          "unit_cost_proxy": 1.88,
+          "extended_cost": 9.38,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 22.3 minus inventory position 17.4"
+        },
+        {
+          "sku": "FOODS_1_031",
+          "abc_class": "B",
+          "qty_units": 5,
+          "unit_cost_proxy": 2.48,
+          "extended_cost": 12.39,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 22.8 minus inventory position 18.4"
+        },
+        {
+          "sku": "FOODS_1_034",
+          "abc_class": "C",
+          "qty_units": 2,
+          "unit_cost_proxy": 3.6,
+          "extended_cost": 7.2,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 9.5 minus inventory position 7.5"
+        },
+        {
+          "sku": "FOODS_1_050",
+          "abc_class": "B",
+          "qty_units": 7,
+          "unit_cost_proxy": 4.19,
+          "extended_cost": 29.3,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 23.5 minus inventory position 17.5"
+        },
+        {
+          "sku": "FOODS_1_067",
+          "abc_class": "A",
+          "qty_units": 14,
+          "unit_cost_proxy": 1.4,
+          "extended_cost": 19.6,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 69.2 minus inventory position 55.8"
+        },
+        {
+          "sku": "FOODS_1_087",
+          "abc_class": "A",
+          "qty_units": 4,
+          "unit_cost_proxy": 3.95,
+          "extended_cost": 15.79,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 48.7 minus inventory position 45.6"
+        },
+        {
+          "sku": "FOODS_1_108",
+          "abc_class": "B",
+          "qty_units": 6,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 10.5,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 30.7 minus inventory position 25.0"
+        },
+        {
+          "sku": "FOODS_1_134",
+          "abc_class": "B",
+          "qty_units": 5,
+          "unit_cost_proxy": 1.39,
+          "extended_cost": 6.93,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 26.4 minus inventory position 22.1"
+        },
+        {
+          "sku": "FOODS_1_177",
+          "abc_class": "B",
+          "qty_units": 2,
+          "unit_cost_proxy": 6.29,
+          "extended_cost": 12.57,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 21.0 minus inventory position 19.6"
+        },
+        {
+          "sku": "FOODS_1_189",
+          "abc_class": "C",
+          "qty_units": 3,
+          "unit_cost_proxy": 1.57,
+          "extended_cost": 4.7,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 23.6 minus inventory position 21.5"
+        },
+        {
+          "sku": "FOODS_2_010",
+          "abc_class": "C",
+          "qty_units": 3,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 5.25,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 18.2 minus inventory position 15.2"
+        },
+        {
+          "sku": "FOODS_2_019",
+          "abc_class": "A",
+          "qty_units": 68,
+          "unit_cost_proxy": 2.39,
+          "extended_cost": 162.79,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 245.8 minus inventory position 178.3"
+        },
+        {
+          "sku": "FOODS_2_047",
+          "abc_class": "A",
+          "qty_units": 10,
+          "unit_cost_proxy": 2.07,
+          "extended_cost": 20.72,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 34.8 minus inventory position 25.5"
+        },
+        {
+          "sku": "FOODS_2_050",
+          "abc_class": "B",
+          "qty_units": 10,
+          "unit_cost_proxy": 0.7,
+          "extended_cost": 7.0,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 38.2 minus inventory position 28.7"
+        },
+        {
+          "sku": "FOODS_2_087",
+          "abc_class": "C",
+          "qty_units": 2,
+          "unit_cost_proxy": 7.68,
+          "extended_cost": 15.36,
+          "review_status": "auto_approve_candidate",
+          "reason": "Routine replenishment: order up to 11.7 minus inventory position 10.2"
+        }
+      ],
+      "files": {
+        "csv": "eval/results/run_8/po_auto_approve.csv",
+        "markdown": "eval/results/run_8/po_auto_approve.md"
+      },
+      "note": "Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. If the user asks for a purchase order covering all SKUs with a flag (for example \"all the stockout-risk SKUs\"), call draft_purchase_order with the flag name as the skus argument ('stockout-risk', 'overstock', 'needs-review'). Never build that PO from the top rows of list_at_risk_items. Pass a list of SKU ids only when the user names specific SKUs.\n10. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Draft the purchase order for everything that is safe to auto-approve."
+    }
+  ]
+}

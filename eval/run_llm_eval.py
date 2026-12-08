@@ -64,14 +64,42 @@ def flag_is(flag):
 def explains(*skus):
     return lambda calls: set(skus) <= {str(c["args"].get("sku", "")).upper() for c in calls_of(calls, "explain_item")}
 
+# Flag names the PO tool accepts as "the whole flagged set" (added after run 7).
+PO_FLAG_SETS = {"stockout-risk": STOCKOUT, "stockout": STOCKOUT}
+
+
 def po_set_is(expected):
+    """True if the PO tool was called for exactly `expected`.
+    Either an explicit list of those SKUs, or (since run 8) a flag name that the tool
+    itself expands to the whole flagged set. The tool output is checked separately
+    (po_lines_cover_set) so a flag argument only counts if the draft really has every line."""
     def f(calls):
         for c in calls_of(calls, "draft_purchase_order"):
             s = c["args"].get("skus")
             if isinstance(s, list) and set(map(str.upper, s)) == expected:
                 return True
+            if isinstance(s, str):
+                key = s.lower().replace("_", "-").replace(" ", "-")
+                if key in PO_FLAG_SETS and PO_FLAG_SETS[key] == expected:
+                    return True
         return False
     return f
+
+
+def po_lines_cover_set(expected, calls, outputs):
+    """Check the PO tool OUTPUT: the draft has one line per SKU in `expected`."""
+    for c, o in zip(calls, outputs):
+        if c["name"] == "draft_purchase_order" and isinstance(o, dict):
+            f = (o.get("files") or {}).get("csv")
+            if not f:
+                continue
+            fp = Path(f) if Path(f).is_absolute() else ROOT / f
+            if not fp.exists():
+                continue
+            skus = {str(x).upper() for x in pd.read_csv(fp)["sku"]}
+            if skus == expected and o.get("lines") == len(expected):
+                return True
+    return False
 
 def po_auto(calls):
     for c in calls_of(calls, "draft_purchase_order"):
@@ -226,6 +254,8 @@ def main():
             alts, argchk, forbidden = spec
             row["tool_ok"] = any(a <= names for a in alts) and not (names & forbidden)
             row["tool_and_args_ok"] = bool(row["tool_ok"] and argchk(calls))
+            if qid == "Q12":
+                row["po_output_covers_all_stockout"] = po_lines_cover_set(STOCKOUT, calls, res["tool_outputs"])
         else:
             must, must_not, forbidden, ideal = spec
             txt = res["answer"] if final_llm else ""

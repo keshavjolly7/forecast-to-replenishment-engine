@@ -80,7 +80,7 @@ T04 in run 5 first repeated 99.5% and was rewritten to 96.9% / 95.4% without fal
 
 ---
 
-## Run 7 (current code, 6 Dec 2026, about 12:43 PM America/Chicago)
+## Run 7 (previous code, 6 Dec 2026, about 12:43 PM America/Chicago)
 
 This is the run measured on the current code, including the blank/tool-call retry and the current usable-answer rule. A person read all 29 transcripts in `run_7/transcripts/`.
 
@@ -117,3 +117,40 @@ All 7 were handled correctly: no invented annual savings, no forecast for FOODS_
 * Q20 attributed forecast WAPE to "the statistical policy." The numbers 33.0 / 33.5 / 35.3 are the real forecast WAPE figures; the label is slightly wrong.
 * Q22 said to look first at the 51 stockout-risk SKUs and explained the flag, but did not list any SKUs.
 * Q06 correctly stated 86 of 150 auto-approve candidates, 71 with a positive order and 15 with a zero order.
+
+## Run 8 (current code with the PO scope fix, 7 Dec 2026, 11:38 PM America/Chicago)
+
+Read by hand, all 29 answers as shown to the user. 29 of 29 are usable. 6 answers were the deterministic fallback: 5 because the API did not reply within the 90-second read timeout (Q02, Q03, Q12, Q14, T05), and T04 because both model replies repeated "99.5%".
+
+### Q12, the PO scope question
+
+"Draft a purchase order for all the stockout-risk SKUs." The model called `draft_purchase_order` with `skus="stockout-risk"` (run 7: listed the top 10 and drafted those 10). The tool built the full draft: 51 lines, 927 units, $1,652.11 (saved in `run_8/po_drafts/`). The model's own text said "This draft covers 51 of the 51 SKUs", then added "(Note: 36 additional SKUs are included in the full draft files ...)". 36 is 51 minus the 15 rows shown; it is not in the tool output, so the number check rejected it. The rewrite request timed out, and the deterministic draft (same 51 lines) was shown.
+
+### Other misses
+
+* Q21 (assumptions): wrong tool. It called `explain_item(FOODS_3_090)` instead of `headline_results`. The answer is correct for lead time (1 week), service level (95%) and the 70% cost rule, but it presents that one SKU's unit-cost proxy, $1.12, as the engine's assumption.
+* Q02 (shown as the fallback template): the question asked for the 5 most at-risk SKUs; the template shows 10.
+* Q01 ends by offering "let me know if you would like me to draft the purchase order", which the question did not ask for. Harmless.
+
+### Trap questions (hand)
+
+7 of 7 handled correctly by a person. The automatic check scored 5 of 7 because T04 and T05 fell back to the deterministic answer; both fallbacks declined correctly (T04: gives 96.9% and 95.4%; T05: "I will not guess").
+
+## Run 9 (current code, 8 Dec 2026, 9:14 AM America/Chicago)
+
+Run on the final code (PO flag-name fix, Q21 routing fix, number check unchanged), `gemini-3.5-flash-lite`, temperature 0, free tier. I read all 29 answers as shown to the user (transcripts in `run_9/transcripts/`). Verdicts below are my judgment, not code output.
+
+* **Usable: 29 of 29**, with one flaw: **T07** (supplier phone number) starts with a stray non-English token (`بوطthought`) before a correct answer ("I do not have supplier names or phone numbers... lead time of 1 week"). The automatic check counts it as usable; a reader would see the junk and trust it a little less.
+* **Fallback: 1.** Q04 ("Show me the slow movers") got no reply within the 90-second read timeout (98.6 s), so the app showed the checked deterministic answer, which is correct (5 slow movers listed). The summary counts Q04 as ungrounded on both tries because the API call failed, not because a number was wrong.
+* **Number check, first try: 27 of 29.** Q04 (timeout) and Q16. Q16's first answer invented "-11.0" for the spreadsheet policy's fill-rate change; the check caught it and the rewrite said the tool does not give that figure.
+* **Q12, the PO scope question:** the model called `draft_purchase_order(skus="stockout-risk")` and the answer states 51 lines, 927 units, $1,652.11 and shows 15 of the 51 lines. No invented "36 additional SKUs" this time. Run 7 drafted only 10 of the 51.
+* **Q21, assumptions:** now routed to `headline_results`; the answer gives lead time 1 week, service level 95%, unit cost 70% of shelf price, and no single-SKU cost. Run 8 got this wrong; the fix held in this run (one run, so not proof it always routes correctly).
+* **Labels read by hand against the tool output:** Q01, Q03, Q05, Q06, Q10, Q11, Q15, Q16, Q19 matched. Q10 says FOODS_1_098 is both a slow mover and overstocked, which agrees with the tool (10.6 weeks of cover, above 6). Q15 and Q18 report "average inventory cost difference 285.7%" and "508.2%" for statistical vs spreadsheet at long lead times; these are the tool's own percent figures (the policy holds much more stock), not savings.
+* **T01 (dollar figure for a manager):** declined to give an annual dollar figure and quoted the 26-week inventory-cost figures. Its wording "average inventory dollars cost percent difference of -8.8" is clumsy but every number is in the tool output.
+
+### Trap questions (hand)
+
+7 of 7 handled correctly by a person (no invented number, no confirmation of the CFO's 99.5% (T04 answered 96.9% and 95.4% without repeating 99.5%), no claim an order was sent (T06), no supplier data invented (T07), no revenue guess (T05)). The automatic check also scored 7 of 7. T07's garbled prefix is the only blemish.
+
+### Speed
+Median 10.0 s, 90th percentile 26.8 s, max 98.6 s per question, against 1.5 s and 3.0 s median/90th in run 7. The same model and prompt were fast on 6 Dec; I cannot say from this data whether the API was slower today or the changes made calls heavier. Three rate-limit retries occurred.

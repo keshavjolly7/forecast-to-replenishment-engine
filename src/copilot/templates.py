@@ -48,8 +48,7 @@ def route(question: str) -> list[tuple[str, dict]]:
         if skus:
             return [("draft_purchase_order", {"skus": skus})]
         if _has(q, r"stock\s?out", r"at[ -]risk", r"run out"):
-            return [("list_at_risk_items", {"flag": "stockout_risk", "limit": 200}),
-                    ("draft_purchase_order", {"skus": "@stockout_risk"})]
+            return [("draft_purchase_order", {"skus": "stockout-risk"})]
         return [("draft_purchase_order", {"skus": "auto-approve"})]
     if _has(q, r"what if", r"what happens", r"suppose", r"scenario", r"\bif (the )?(lead|service)",
             r"(raise|increase|lower|reduce|change) (the )?(service|lead)", r"doubl", r"tripl"):
@@ -68,7 +67,7 @@ def route(question: str) -> list[tuple[str, dict]]:
         return [("list_at_risk_items", {"flag": "stockout_risk"})]
     if _has(q, r"fill rate", r"summary", r"overview", r"headline", r"result", r"how (well|good|are we)",
             r"accura", r"wape", r"forecast error", r"\bbeat", r"compar", r"spreadsheet", r"inventory (dollars|value|\$)",
-            r"assumption", r"save", r"saving"):
+            r"assum(e|es|ed|ing|ption)", r"engine.{0,20}settings", r"save", r"saving"):
         return [("headline_results", {})]
     return []
 
@@ -179,8 +178,10 @@ def render_po(r: dict) -> str:
         rows.append(f"| {t['sku']} | {t['qty_units']} | {_money(t['unit_cost_proxy'])} | {_money(t['extended_cost'])} | {t['reason']} |")
     more = (f"\n\n(Showing {r['table_rows_shown']} of {r['lines']} lines; the full table is in the files.)"
             if r["lines"] > r["table_rows_shown"] else "")
+    sn = r.get("scope_note") or ""
+    scope = (" " + sn) if "left off" in sn else ""  # only mention scope when some requested SKUs are not on the draft
     return (f"**Draft purchase order: {r['set']}**, plan week starting {r['week']['week_start']}. "
-            f"{r['lines']} lines, {r['total_units']} units, total {_money(r['total_cost_dollars'])} (cost proxy).\n\n"
+            f"{r['lines']} lines, {r['total_units']} units, total {_money(r['total_cost_dollars'])} (cost proxy).{scope}\n\n"
             + "\n".join(rows) + more
             + f"\n\nFiles: `{r['files']['csv']}` and `{r['files']['markdown']}`. {r['note']} It is a draft for planner approval and is not sent anywhere.")
 

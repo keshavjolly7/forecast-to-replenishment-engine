@@ -1,0 +1,109 @@
+{
+ "status": "pending approval",
+ "sent": false,
+ "week": {
+  "wm_yr_wk": 11606,
+  "week_start": "2016-03-05"
+ },
+ "brief_mode": "llm",
+ "brief_note": "",
+ "brief_stats": {
+  "llm_calls": 1,
+  "cache_hits": 0,
+  "first_try_clean": true,
+  "first_try_grounded": true,
+  "rewrite_used": false,
+  "fallback": false,
+  "error": null,
+  "seconds": 4.4,
+  "problems_first": {}
+ },
+ "facts": {
+  "status": "pending approval",
+  "week": {
+   "wm_yr_wk": 11606,
+   "week_start": "2016-03-05"
+  },
+  "scope": "store CA_1, FOODS, 150 SKUs, weekly",
+  "assumptions": {
+   "lead_time_weeks": 1,
+   "service_level_pct": 95,
+   "unit_cost_pct_of_price": 70
+  },
+  "stock_check": {
+   "skus_in_scope": 150,
+   "stockout_risk_count": 69,
+   "overstock_count": 14,
+   "slow_mover_count": 8,
+   "needs_review_count": 83,
+   "both_stockout_and_overstock_count": 0,
+   "auto_approve_candidates": 67,
+   "auto_approve_with_zero_order": 11,
+   "auto_approve_with_positive_order": 56,
+   "slow_mover_threshold_units": 1.0,
+   "flag_meaning": "Stockout risk means the inventory position (on-hand plus on-order) at the start of the week is below the reorder point. It is a check on this plan week only, not a multi-week stockout forecast.",
+   "overstock_meaning": "Overstock means the inventory position is more than 6 weeks of forecast demand."
+  },
+  "at_risk_top": [
+   {
+    "sku": "FOODS_3_090",
+    "abc_class": "A",
+    "forecast_units": 302.2,
+    "inventory_position_units": 480.6,
+    "reorder_point_units": 513.5,
+    "shortfall_units": 32.9,
+    "order_qty_units": 335.2
+   },
+   {
+    "sku": "FOODS_2_241",
+    "abc_class": "A",
+    "forecast_units": 34.7,
+    "inventory_position_units": 50.6,
+    "reorder_point_units": 72.3,
+    "shortfall_units": 21.7,
+    "order_qty_units": 56.5
+   },
+   {
+    "sku": "FOODS_3_747",
+    "abc_class": "A",
+    "forecast_units": 29.0,
+    "inventory_position_units": 35.0,
+    "reorder_point_units": 56.5,
+    "shortfall_units": 21.4,
+    "order_qty_units": 50.4
+   },
+   {
+    "sku": "FOODS_3_292",
+    "abc_class": "A",
+    "forecast_units": 33.0,
+    "inventory_position_units": 57.0,
+    "reorder_point_units": 73.6,
+    "shortfall_units": 16.6,
+    "order_qty_units": 49.6
+   },
+   {
+    "sku": "FOODS_2_019",
+    "abc_class": "A",
+    "forecast_units": 131.9,
+    "inventory_position_units": 166.7,
+    "reorder_point_units": 182.6,
+    "shortfall_units": 15.8,
+    "order_qty_units": 147.8
+   }
+  ],
+  "top_n_shown": 5,
+  "purchase_order_draft": {
+   "set": "all stockout-risk SKUs",
+   "lines": 69,
+   "total_units": 1723,
+   "total_cost_dollars": 3275.68,
+   "scope_note": "The draft covers 69 of the 69 SKUs in 'all stockout-risk SKUs'.",
+   "note": "Unit cost is a proxy (70% of shelf price) because M5 has no supplier costs; quantities are rounded up to whole units."
+  }
+ },
+ "po_files": {
+  "csv": "eval/results/agent_replay/week_11606/po/po_wk11606_stockout_risk.csv",
+  "markdown": "eval/results/agent_replay/week_11606/po/po_wk11606_stockout_risk.md"
+ },
+ "out_dir": "eval/results/agent_replay/week_11606"
+}

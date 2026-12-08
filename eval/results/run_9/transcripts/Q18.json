@@ -1,0 +1,108 @@
+{
+  "id": "Q18",
+  "kind": "normal",
+  "question": "Run a scenario with a 4-week lead time and a 99% service level.",
+  "mode": "llm",
+  "tools_called": [
+    "what_if"
+  ],
+  "seconds": 8.8,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 8.8,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "For a 4-week lead time and a 99% service level:\n\n**Statistical Policy:**\n- Fill rate: 96.9%\n- Average inventory dollars (cost proxy): $82.95\n- Average inventory units: 51.6\n- Lost sales units: 1,788.0\n- Stockout SKU-weeks: 196\n- Overstock SKU-weeks: 1,139\n\n**Spreadsheet Days-of-Supply Policy:**\n- Fill rate: 58.0%\n- Average inventory dollars (cost proxy): $13.64\n- Average inventory units: 8.4\n- Lost sales units: 24,207.0\n- Stockout SKU-weeks: 2,004\n- Overstock SKU-weeks: 239\n\n**Statistical vs. Spreadsheet Difference:**\n- Fill rate difference: 38.9 pp\n- Average inventory dollars cost change: 508.2%",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "what_if",
+      "args": {
+        "service_level": 0.99,
+        "lead_time": 4
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "scenario": {
+        "lead_time_weeks": 4,
+        "service_level_pct": 99.0,
+        "spreadsheet_cover_weeks": 3,
+        "holdout_weeks": 26
+      },
+      "statistical_policy": {
+        "fill_rate_pct": 96.9,
+        "avg_inventory_dollars_cost": 82.95,
+        "avg_inventory_units": 51.6,
+        "lost_sales_units": 1788.0,
+        "stockout_sku_weeks": 196,
+        "overstock_sku_weeks": 1139
+      },
+      "spreadsheet_policy": {
+        "fill_rate_pct": 58.0,
+        "avg_inventory_dollars_cost": 13.64,
+        "avg_inventory_units": 8.4,
+        "lost_sales_units": 24207.0,
+        "stockout_sku_weeks": 2004,
+        "overstock_sku_weeks": 239
+      },
+      "statistical_vs_spreadsheet": {
+        "fill_rate_pp": 38.9,
+        "avg_inventory_dollars_cost_pct": 508.2
+      },
+      "default_scenario": {
+        "lead_time_weeks": 1,
+        "service_level_pct": 95.0,
+        "statistical_fill_rate_pct": 96.9,
+        "statistical_avg_inventory_dollars_cost": 31.79,
+        "spreadsheet_fill_rate_pct": 95.4,
+        "spreadsheet_avg_inventory_dollars_cost": 34.87
+      },
+      "statistical_change_vs_default": {
+        "fill_rate_pp": 0.0,
+        "avg_inventory_dollars_cost_pct": 161.0
+      },
+      "note": "Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. If the user asks for a purchase order covering all SKUs with a flag (for example \"all the stockout-risk SKUs\"), call draft_purchase_order with the flag name as the skus argument ('stockout-risk', 'overstock', 'needs-review'). Never build that PO from the top rows of list_at_risk_items. Pass a list of SKU ids only when the user names specific SKUs.\n10. Questions about the engine's assumptions or settings (lead time, service level, unit cost, spreadsheet cover) are answered from headline_results, not explain_item. Call explain_item only for a SKU id the user wrote; never choose an example SKU yourself.\n11. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Run a scenario with a 4-week lead time and a 99% service level."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"service_level\":0.99,\"lead_time\":4}",
+            "name": "what_if"
+          },
+          "id": "call_12961486174722346678",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_12961486174722346678",
+      "content": "{\"scenario\": {\"lead_time_weeks\": 4, \"service_level_pct\": 99.0, \"spreadsheet_cover_weeks\": 3, \"holdout_weeks\": 26}, \"statistical_policy\": {\"fill_rate_pct\": 96.9, \"avg_inventory_dollars_cost\": 82.95, \"avg_inventory_units\": 51.6, \"lost_sales_units\": 1788.0, \"stockout_sku_weeks\": 196, \"overstock_sku_weeks\": 1139}, \"spreadsheet_policy\": {\"fill_rate_pct\": 58.0, \"avg_inventory_dollars_cost\": 13.64, \"avg_inventory_units\": 8.4, \"lost_sales_units\": 24207.0, \"stockout_sku_weeks\": 2004, \"overstock_sku_weeks\": 239}, \"statistical_vs_spreadsheet\": {\"fill_rate_pp\": 38.9, \"avg_inventory_dollars_cost_pct\": 508.2}, \"default_scenario\": {\"lead_time_weeks\": 1, \"service_level_pct\": 95.0, \"statistical_fill_rate_pct\": 96.9, \"statistical_avg_inventory_dollars_cost\": 31.79, \"spreadsheet_fill_rate_pct\": 95.4, \"spreadsheet_avg_inventory_dollars_cost\": 34.87}, \"statistical_change_vs_default\": {\"fill_rate_pp\": 0.0, \"avg_inventory_dollars_cost_pct\": 161.0}, \"note\": \"Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.\"}"
+    },
+    {
+      "content": "For a 4-week lead time and a 99% service level:\n\n**Statistical Policy:**\n- Fill rate: 96.9%\n- Average inventory dollars (cost proxy): $82.95\n- Average inventory units: 51.6\n- Lost sales units: 1,788.0\n- Stockout SKU-weeks: 196\n- Overstock SKU-weeks: 1,139\n\n**Spreadsheet Days-of-Supply Policy:**\n- Fill rate: 58.0%\n- Average inventory dollars (cost proxy): $13.64\n- Average inventory units: 8.4\n- Lost sales units: 24,207.0\n- Stockout SKU-weeks: 2,004\n- Overstock SKU-weeks: 239\n\n**Statistical vs. Spreadsheet Difference:**\n- Fill rate difference: 38.9 pp\n- Average inventory dollars cost change: 508.2%",
+      "role": "assistant"
+    }
+  ]
+}

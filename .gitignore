@@ -12,6 +12,10 @@ outputs/copilot/
 outputs/tables/simulation_weekly.csv
 outputs/tables/replenishment_plan.csv
 outputs/tables/forecast_error_sigma.csv
+# Draft purchase orders list SKU-level quantities built from M5, so they stay local too.
+outputs/agent/
+eval/results/run_*/po_drafts/
+eval/results/agent_replay/week_*/po/
 # The Power BI file embeds the tables above, so it stays local; the PDF export is kept local too.
 *.pbix
 *.pbix.bak

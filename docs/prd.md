@@ -16,7 +16,7 @@ Planners must decide what to order, how much and why, every week. Today the answ
 | Stockout SKU-weeks | weeks with lost sales | 288 vs 439 | Lower than spreadsheet: **met** |
 | Forecast error | WAPE, rolling 1-week-ahead | 33.0% vs 35.3% for the 4-week average | Beat the best simple baseline: **met** |
 | Overstock SKU-weeks | weeks of cover above 6 | 458 vs 245 | Track; trade-off accepted for now (worse than spreadsheet) |
-| Copilot grounding | answers whose every number appears in tool output | 21 of 21 test questions passed (no-key mode; LLM mode untested with a live model) | 100% of shipped answers (enforced by a check) |
+| Copilot grounding | answers whose every number appears in tool output | 22 of 22 test questions passed (no-key mode; LLM mode untested with a live model) | 100% of shipped answers (enforced by a check) |
 | **North star: planner approval rate** | share of recommended orders a planner approves unchanged | **Not measured.** Rule-based proxy: 86 of 150 SKUs (57.3%) unflagged | Set after 3-5 planner tests |
 
 ## Scope (in)

@@ -171,7 +171,9 @@ def list_at_risk_items(flag: str = "stockout_risk", limit: int = 10) -> dict:
             "order_qty_units": _r(r.order_qty, 1),
         })
     out = {"flag": f, "week": _plan_week_label(plan), "count": int(n_total), "of_skus": int(len(plan)),
-           "showing": len(items), "items": items}
+           "showing": len(items), "items": items,
+           # Every SKU carrying the flag, even when `items` shows only the first `limit` rows.
+           "all_flagged_skus": [str(x) for x in sel.sku.tolist()]}
     if f == "stockout_risk":
         out["flag_meaning"] = (
             "Stockout risk means the inventory position (on-hand plus on-order) is below the "
@@ -182,6 +184,12 @@ def list_at_risk_items(flag: str = "stockout_risk", limit: int = 10) -> dict:
             "The engine does not compute a stockout forecast for a future horizon such as the "
             "next 3 weeks. This list is the plan-week flag only."
         )
+    if f in ("stockout_risk", "overstock", "needs_review"):
+        po_flag = f.replace("_", "-")
+        out["purchase_order_hint"] = (
+            f"To draft a purchase order for ALL {int(n_total)} SKUs carrying this flag, call "
+            f"draft_purchase_order with skus='{po_flag}'. The `items` list above may show only the "
+            f"first rows; `all_flagged_skus` has every flagged SKU id.")
     elif f == "auto_approve":
         n_zero = int((sel.order_qty <= 0).sum())
         n_pos = int((sel.order_qty > 0).sum())
@@ -314,16 +322,37 @@ def what_if(lead_time: float = None, service_level: float = None) -> dict:
     }
 
 
+# Flag sets the PO tool can draft in full: key -> (plan column, set name shown in the draft, file label).
+FLAG_PO_SETS = {
+    "stockout-risk": ("stockout_risk", "all stockout-risk SKUs", "stockout_risk"),
+    "stockout": ("stockout_risk", "all stockout-risk SKUs", "stockout_risk"),
+    "overstock": ("overstock_flag", "all overstocked SKUs", "overstock"),
+    "needs-review": ("needs_review", "all SKUs needing planner review", "needs_review"),
+}
+
 # ----------------------------------------------------------------- tool 4: PO
-def draft_purchase_order(skus="auto-approve", out_dir: str | Path | None = None, label: str | None = None) -> dict:
+def draft_purchase_order(skus="auto-approve", out_dir: str | Path | None = None, label: str | None = None,
+                         plan: pd.DataFrame | None = None) -> dict:
     """Build a purchase-order draft from the recommended order quantities.
-    skus: a list of SKU ids, or 'auto-approve' for every auto-approve candidate with an order > 0.
+    skus: a flag-set name ('stockout-risk', 'overstock', 'needs-review') for every SKU with that flag, a list of SKU ids, or 'auto-approve' for every auto-approve candidate with an order > 0.
     Quantities are rounded UP to whole units (no pack sizes in M5). Unit cost is a PROXY
     (70% of shelf price), not a real supplier cost. Writes CSV + markdown; returns the table."""
-    plan = _data()["plan"]
+    # `plan` is for code callers only (the weekly planner agent passes the plan for any holdout week);
+    # it is not in TOOL_SPECS, and anything that is not a DataFrame is ignored.
+    if isinstance(plan, pd.DataFrame):
+        plan = plan if plan.index.name == "sku" else plan.set_index("sku", drop=False)
+    else:
+        plan = _data()["plan"]
+    plan = plan.assign(needs_review=lambda d: d.review_status == "needs_review")
+    requested_n = None
     if isinstance(skus, str):
         key = skus.lower().replace("_", "-").replace(" ", "-")
-        if key in ("auto-approve", "auto-approve-set", "auto"):
+        if key in FLAG_PO_SETS:
+            col, set_name, label_name = FLAG_PO_SETS[key]
+            sel = plan[plan[col]]
+            requested_n = int(len(sel))
+            label = label or f"{label_name}_{len(sel)}skus"
+        elif key in ("auto-approve", "auto-approve-set", "auto"):
             sel = plan[(plan.review_status == "auto_approve_candidate") & (plan.order_qty > 0)]
             set_name = "auto-approve candidates"
             label = label or "auto_approve"
@@ -337,6 +366,7 @@ def draft_purchase_order(skus="auto-approve", out_dir: str | Path | None = None,
         if not wanted:
             return {"error": f"None of the requested SKUs were found: {missing}"}
         sel = plan.loc[wanted]
+        requested_n = len(wanted)
         set_name = "requested SKUs"
         label = label or f"custom_{len(wanted)}skus"
     else:
@@ -376,8 +406,14 @@ def draft_purchase_order(skus="auto-approve", out_dir: str | Path | None = None,
            "Unit cost is a proxy (70% of shelf price) because M5 has no supplier costs. Quantities are rounded up to whole units."]
     md_path.write_text("\n".join(md) + "\n")
 
+    scope_note = None
+    if requested_n is not None:
+        zero = requested_n - len(df)
+        scope_note = (f"The draft covers {len(df)} of the {requested_n} SKUs in '{set_name}'"
+                      + (f"; {zero} have a recommended order of 0 and are left off." if zero > 0 else "."))
     return {"set": set_name, "week": week, "lines": int(len(df)), "total_units": total_qty,
-            "total_cost_dollars": total_cost, "skipped_zero_order_or_missing": missing,
+            "total_cost_dollars": total_cost, "scope_note": scope_note,
+            "skipped_zero_order_or_missing": missing,
             "table_rows_shown": min(len(lines), PO_TABLE_ROWS), "table": lines[:PO_TABLE_ROWS],
             "files": {"csv": str(csv_path.relative_to(cfg.ROOT)) if cfg.ROOT in csv_path.parents else str(csv_path),
                       "markdown": str(md_path.relative_to(cfg.ROOT)) if cfg.ROOT in md_path.parents else str(md_path)},
@@ -394,20 +430,20 @@ TOOLS = {
 }
 
 TOOL_SPECS = [  # JSON-schema descriptions the LLM sees
-    {"name": "headline_results", "description": "Headline 26-week results: fill rate, inventory dollars, forecast error (WAPE), auto-approve share (including how many auto-approve candidates have a zero recommended order), for the statistical policy vs the spreadsheet days-of-supply policy.",
+    {"name": "headline_results", "description": "Headline 26-week results: fill rate, inventory dollars, forecast error (WAPE), auto-approve share (including how many auto-approve candidates have a zero recommended order), for the statistical policy vs the spreadsheet days-of-supply policy. It ALSO holds the engine-wide assumptions (lead time, service level, unit cost as a percent of shelf price, spreadsheet cover weeks): use this tool for any question about the engine's assumptions or settings.",
      "parameters": {"type": "object", "properties": {}}},
-    {"name": "list_at_risk_items", "description": "List SKUs carrying a flag, most urgent first. For stockout_risk, also returns flag_meaning and horizon_note: the flag means inventory position is below the reorder point in the plan week, not a multi-week stockout forecast. For auto_approve, also returns with_zero_order_qty and with_positive_order_qty.",
+    {"name": "list_at_risk_items", "description": "List SKUs carrying a flag, most urgent first. For stockout_risk, also returns flag_meaning and horizon_note: the flag means inventory position is below the reorder point in the plan week, not a multi-week stockout forecast. For auto_approve, also returns with_zero_order_qty and with_positive_order_qty. Always returns all_flagged_skus (every SKU with the flag, not only the rows shown).",
      "parameters": {"type": "object", "properties": {
          "flag": {"type": "string", "enum": ["stockout_risk", "overstock", "slow_mover", "needs_review", "auto_approve"]},
          "limit": {"type": "integer", "description": "max items to return (default 10)"}}, "required": ["flag"]}},
-    {"name": "explain_item", "description": "Forecast, safety stock, reorder point, on-hand, recommended order and the reason for flags for one SKU.",
+    {"name": "explain_item", "description": "Forecast, safety stock, reorder point, on-hand, recommended order and the reason for flags for ONE SKU that the user named. Only call it with a SKU id the user wrote; never pick or invent an example SKU. Its unit_cost_proxy is that one SKU's cost, not an engine-wide assumption, so do not use this tool to answer questions about the engine's assumptions (use headline_results).",
      "parameters": {"type": "object", "properties": {"sku": {"type": "string", "description": "e.g. FOODS_3_090"}}, "required": ["sku"]}},
     {"name": "what_if", "description": "Re-run the 26-week simulation with a different lead time (whole weeks, 1-8) and/or service level (e.g. 0.98).",
      "parameters": {"type": "object", "properties": {
          "lead_time": {"type": "integer"}, "service_level": {"type": "number"}}}},
-    {"name": "draft_purchase_order", "description": "Draft a purchase order (CSV + markdown) for a list of SKUs, or for the auto-approve set.",
+    {"name": "draft_purchase_order", "description": "Draft a purchase order (CSV + markdown) for a whole flagged set or for named SKUs. To draft for ALL SKUs with a flag (for example every stockout-risk SKU), pass the flag name as a string: 'stockout-risk', 'overstock' or 'needs-review'. Do NOT pass the SKU ids shown in the list tool's `items` rows when the user asks for all flagged SKUs, because that list may be cut to the top rows. 'auto-approve' drafts every auto-approve candidate with an order above 0.",
      "parameters": {"type": "object", "properties": {
-         "skus": {"description": "list of SKU ids, or the string 'auto-approve'",
+         "skus": {"description": "a set name: 'stockout-risk', 'overstock', 'needs-review' or 'auto-approve'; or a list of specific SKU ids",
                   "anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "string"}]}}, "required": ["skus"]}},
 ]
 

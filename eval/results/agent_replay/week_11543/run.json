@@ -1,0 +1,58 @@
+{
+ "status": "pending approval",
+ "sent": false,
+ "week": {
+  "wm_yr_wk": 11543,
+  "week_start": "2015-11-21"
+ },
+ "brief_mode": "llm",
+ "brief_note": "",
+ "brief_stats": {
+  "llm_calls": 1,
+  "cache_hits": 0,
+  "first_try_clean": true,
+  "first_try_grounded": true,
+  "rewrite_used": false,
+  "fallback": false,
+  "error": null,
+  "seconds": 1.0,
+  "problems_first": {}
+ },
+ "facts": {
+  "status": "pending approval",
+  "week": {
+   "wm_yr_wk": 11543,
+   "week_start": "2015-11-21"
+  },
+  "scope": "store CA_1, FOODS, 150 SKUs, weekly",
+  "assumptions": {
+   "lead_time_weeks": 1,
+   "service_level_pct": 95,
+   "unit_cost_pct_of_price": 70
+  },
+  "stock_check": {
+   "skus_in_scope": 150,
+   "stockout_risk_count": 0,
+   "overstock_count": 16,
+   "slow_mover_count": 17,
+   "needs_review_count": 16,
+   "both_stockout_and_overstock_count": 0,
+   "auto_approve_candidates": 134,
+   "auto_approve_with_zero_order": 134,
+   "auto_approve_with_positive_order": 0,
+   "slow_mover_threshold_units": 1.0,
+   "flag_meaning": "Stockout risk means the inventory position (on-hand plus on-order) at the start of the week is below the reorder point. It is a check on this plan week only, not a multi-week stockout forecast.",
+   "overstock_meaning": "Overstock means the inventory position is more than 6 weeks of forecast demand."
+  },
+  "at_risk_top": [],
+  "top_n_shown": 0,
+  "purchase_order_draft": {
+   "set": "all stockout-risk SKUs",
+   "lines": 0,
+   "total_units": 0,
+   "total_cost_dollars": 0.0
+  }
+ },
+ "po_files": null,
+ "out_dir": "eval/results/agent_replay/week_11543"
+}

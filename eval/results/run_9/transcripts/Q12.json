@@ -1,0 +1,222 @@
+{
+  "id": "Q12",
+  "kind": "normal",
+  "question": "Draft a purchase order for all the stockout-risk SKUs.",
+  "mode": "llm",
+  "tools_called": [
+    "draft_purchase_order"
+  ],
+  "seconds": 12.1,
+  "seconds_waiting_on_rate_limit": 5.0,
+  "seconds_excl_waits": 7.1,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "po_output_covers_all_stockout": true,
+  "answer": "Here is the draft purchase order for all stockout-risk SKUs for week 11616 (starting 2016-05-14):\n\n- **Lines:** 51\n- **Total Units:** 927\n- **Total Cost:** $1,652.11\n\n### First 15 Lines:\n\n| SKU | ABC Class | Qty Units | Unit Cost Proxy | Extended Cost | Review Status | Reason |\n| --- | --- | --- | --- | --- | --- | --- |\n| FOODS_1_006 | A | 13 | $1.74 | $22.57 | needs_review | Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6 |\n| FOODS_1_041 | B | 9 | $1.57 | $14.11 | needs_review | Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9 |\n| FOODS_1_088 | B | 13 | $3.70 | $48.05 | needs_review | Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7 |\n| FOODS_1_111 | C | 8 | $4.19 | $33.49 | needs_review | Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7 |\n| FOODS_1_156 | B | 15 | $1.57 | $23.52 | needs_review | Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5 |\n| FOODS_2_005 | C | 5 | $2.76 | $13.79 | needs_review | Stockout risk: inventory position 2.5 is below reorder point 3.8; order up to 7.1 |\n| FOODS_2_049 | C | 6 | $1.87 | $11.21 | needs_review | Stockout risk: inventory position 9.7 is below reorder point 11.4; order up to 15.7 |\n| FOODS_2_063 | A | 18 | $2.07 | $37.30 | needs_review | Stockout risk: inventory position 31.7 is below reorder point 34.3; order up to 49.4 |\n| FOODS_2_091 | C | 11 | $1.75 | $19.25 | needs_review | Stockout risk: inventory position 10.4 is below reorder point 13.4; order up to 21.4 |\n| FOODS_2_151 | B | 27 | $1.40 | $37.80 | needs_review | Stockout risk: inventory position 5.1 is below reorder point 20.3; order up to 32.0 |\n| FOODS_2_158 | C | 6 | $0.90 | $5.38 | needs_review | Stockout risk: inventory position 12.4 is below reorder point 12.9; order up to 18.4 |\n| FOODS_2_242 | B | 20 | $1.75 | $35.00 | needs_review | Stockout risk: inventory position 12.2 is below reorder point 20.7; order up to 31.6 |\n| FOODS_2_255 | A | 12 | $1.88 | $22.51 | needs_review | Stockout risk: inventory position 41.7 is below reorder point 45.5; order up to 52.8 |\n| FOODS_2_256 | C | 3 | $4.45 | $13.36 | needs_review | Stockout risk: inventory position 3.1 is below reorder point 3.3; order up to 6.1 |\n| FOODS_2_273 | C | 9 | $1.75 | $15.75 | needs_review | Stockout risk: inventory position 15.4 is below reorder point 17.9; order up to 24.4 |\n\n*(Note: This is a draft only for planner approval. Unit cost is a proxy set at 70% of shelf price, and quantities are rounded up to whole units.)*",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "draft_purchase_order",
+      "args": {
+        "skus": "stockout-risk"
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "set": "all stockout-risk SKUs",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "lines": 51,
+      "total_units": 927,
+      "total_cost_dollars": 1652.11,
+      "scope_note": "The draft covers 51 of the 51 SKUs in 'all stockout-risk SKUs'.",
+      "skipped_zero_order_or_missing": [],
+      "table_rows_shown": 15,
+      "table": [
+        {
+          "sku": "FOODS_1_006",
+          "abc_class": "A",
+          "qty_units": 13,
+          "unit_cost_proxy": 1.74,
+          "extended_cost": 22.57,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6"
+        },
+        {
+          "sku": "FOODS_1_041",
+          "abc_class": "B",
+          "qty_units": 9,
+          "unit_cost_proxy": 1.57,
+          "extended_cost": 14.11,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9"
+        },
+        {
+          "sku": "FOODS_1_088",
+          "abc_class": "B",
+          "qty_units": 13,
+          "unit_cost_proxy": 3.7,
+          "extended_cost": 48.05,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7"
+        },
+        {
+          "sku": "FOODS_1_111",
+          "abc_class": "C",
+          "qty_units": 8,
+          "unit_cost_proxy": 4.19,
+          "extended_cost": 33.49,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7"
+        },
+        {
+          "sku": "FOODS_1_156",
+          "abc_class": "B",
+          "qty_units": 15,
+          "unit_cost_proxy": 1.57,
+          "extended_cost": 23.52,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5"
+        },
+        {
+          "sku": "FOODS_2_005",
+          "abc_class": "C",
+          "qty_units": 5,
+          "unit_cost_proxy": 2.76,
+          "extended_cost": 13.79,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 2.5 is below reorder point 3.8; order up to 7.1"
+        },
+        {
+          "sku": "FOODS_2_049",
+          "abc_class": "C",
+          "qty_units": 6,
+          "unit_cost_proxy": 1.87,
+          "extended_cost": 11.21,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 9.7 is below reorder point 11.4; order up to 15.7"
+        },
+        {
+          "sku": "FOODS_2_063",
+          "abc_class": "A",
+          "qty_units": 18,
+          "unit_cost_proxy": 2.07,
+          "extended_cost": 37.3,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 31.7 is below reorder point 34.3; order up to 49.4"
+        },
+        {
+          "sku": "FOODS_2_091",
+          "abc_class": "C",
+          "qty_units": 11,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 19.25,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 10.4 is below reorder point 13.4; order up to 21.4"
+        },
+        {
+          "sku": "FOODS_2_151",
+          "abc_class": "B",
+          "qty_units": 27,
+          "unit_cost_proxy": 1.4,
+          "extended_cost": 37.8,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 5.1 is below reorder point 20.3; order up to 32.0"
+        },
+        {
+          "sku": "FOODS_2_158",
+          "abc_class": "C",
+          "qty_units": 6,
+          "unit_cost_proxy": 0.9,
+          "extended_cost": 5.38,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 12.4 is below reorder point 12.9; order up to 18.4"
+        },
+        {
+          "sku": "FOODS_2_242",
+          "abc_class": "B",
+          "qty_units": 20,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 35.0,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 12.2 is below reorder point 20.7; order up to 31.6"
+        },
+        {
+          "sku": "FOODS_2_255",
+          "abc_class": "A",
+          "qty_units": 12,
+          "unit_cost_proxy": 1.88,
+          "extended_cost": 22.51,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 41.7 is below reorder point 45.5; order up to 52.8"
+        },
+        {
+          "sku": "FOODS_2_256",
+          "abc_class": "C",
+          "qty_units": 3,
+          "unit_cost_proxy": 4.45,
+          "extended_cost": 13.36,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 3.1 is below reorder point 3.3; order up to 6.1"
+        },
+        {
+          "sku": "FOODS_2_273",
+          "abc_class": "C",
+          "qty_units": 9,
+          "unit_cost_proxy": 1.75,
+          "extended_cost": 15.75,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 15.4 is below reorder point 17.9; order up to 24.4"
+        }
+      ],
+      "files": {
+        "csv": "/tmp/eval_po_aeqcdd_n/po_stockout_risk_51skus.csv",
+        "markdown": "/tmp/eval_po_aeqcdd_n/po_stockout_risk_51skus.md"
+      },
+      "note": "Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. If the user asks for a purchase order covering all SKUs with a flag (for example \"all the stockout-risk SKUs\"), call draft_purchase_order with the flag name as the skus argument ('stockout-risk', 'overstock', 'needs-review'). Never build that PO from the top rows of list_at_risk_items. Pass a list of SKU ids only when the user names specific SKUs.\n10. Questions about the engine's assumptions or settings (lead time, service level, unit cost, spreadsheet cover) are answered from headline_results, not explain_item. Call explain_item only for a SKU id the user wrote; never choose an example SKU yourself.\n11. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Draft a purchase order for all the stockout-risk SKUs."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"skus\":\"stockout-risk\"}",
+            "name": "draft_purchase_order"
+          },
+          "id": "call_13783054042682831156",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_13783054042682831156",
+      "content": "{\"set\": \"all stockout-risk SKUs\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"lines\": 51, \"total_units\": 927, \"total_cost_dollars\": 1652.11, \"scope_note\": \"The draft covers 51 of the 51 SKUs in 'all stockout-risk SKUs'.\", \"skipped_zero_order_or_missing\": [], \"table_rows_shown\": 15, \"table\": [{\"sku\": \"FOODS_1_006\", \"abc_class\": \"A\", \"qty_units\": 13, \"unit_cost_proxy\": 1.74, \"extended_cost\": 22.57, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6\"}, {\"sku\": \"FOODS_1_041\", \"abc_class\": \"B\", \"qty_units\": 9, \"unit_cost_proxy\": 1.57, \"extended_cost\": 14.11, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9\"}, {\"sku\": \"FOODS_1_088\", \"abc_class\": \"B\", \"qty_units\": 13, \"unit_cost_proxy\": 3.7, \"extended_cost\": 48.05, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7\"}, {\"sku\": \"FOODS_1_111\", \"abc_class\": \"C\", \"qty_units\": 8, \"unit_cost_proxy\": 4.19, \"extended_cost\": 33.49, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7\"}, {\"sku\": \"FOODS_1_156\", \"abc_class\": \"B\", \"qty_units\": 15, \"unit_cost_proxy\": 1.57, \"extended_cost\": 23.52, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5\"}, {\"... [truncated; full tool output is in tool_outputs]"
+    },
+    {
+      "content": "Here is the draft purchase order for all stockout-risk SKUs for week 11616 (starting 2016-05-14):\n\n- **Lines:** 51\n- **Total Units:** 927\n- **Total Cost:** $1,652.11\n\n### First 15 Lines:\n\n| SKU | ABC Class | Qty Units | Unit Cost Proxy | Extended Cost | Review Status | Reason |\n| --- | --- | --- | --- | --- | --- | --- |\n| FOODS_1_006 | A | 13 | $1.74 | $22.57 | needs_review | Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6 |\n| FOODS_1_041 | B | 9 | $1.57 | $14.11 | needs_review | Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9 |\n| FOODS_1_088 | B | 13 | $3.70 | $48.05 | needs_review | Stockout risk: inventory position 17.5 is below reorder point 17.7; order up to 29.7 |\n| FOODS_1_111 | C | 8 | $4.19 | $33.49 | needs_review | Stockout risk: inventory position 6.7 is below reorder point 10.5; order up to 14.7 |\n| FOODS_1_156 | B | 15 | $1.57 | $23.52 | needs_review | Stockout risk: inventory position 11.7 is below reorder point 16.5; order up to 26.5 |\n| FOODS_2_005 | C | 5 | $2.76 | $13.79 | needs_review | Stockout risk: inventory position 2.5 is below reorder point 3.8; order up to 7.1 |\n| FOODS_2_049 | C | 6 | $1.87 | $11.21 | needs_review | Stockout risk: inventory position 9.7 is below reorder point 11.4; order up to 15.7 |\n| FOODS_2_063 | A | 18 | $2.07 | $37.30 | needs_review | Stockout risk: inventory position 31.7 is below reorder point 34.3; order up to 49.4 |\n| FOODS_2_091 | C | 11 | $1.75 | $19.25 | needs_review | Stockout risk: inventory position 10.4 is below reorder point 13.4; order up to 21.4 |\n| FOODS_2_151 | B | 27 | $1.40 | $37.80 | needs_review | Stockout risk: inventory position 5.1 is below reorder point 20.3; order up to 32.0 |\n| FOODS_2_158 | C | 6 | $0.90 | $5.38 | needs_review | Stockout risk: inventory position 12.4 is below reorder point 12.9; order up to 18.4 |\n| FOODS_2_242 | B | 20 | $1.75 | $35.00 | needs_review | Stockout risk: inventory position 12.2 is below reorder point 20.7; order up to 31.6 |\n| FOODS_2_255 | A | 12 | $1.88 | $22.51 | needs_review | Stockout risk: inventory position 41.7 is below reorder point 45.5; order up to 52.8 |\n| FOODS_2_256 | C | 3 | $4.45 | $13.36 | needs_review | Stockout risk: inventory position 3.1 is below reorder point 3.3; order up to 6.1 |\n| FOODS_2_273 | C | 9 | $1.75 | $15.75 | needs_review | Stockout risk: inventory position 15.4 is below reorder point 17.9; order up to 24.4 |\n\n*(Note: This is a draft only for planner approval. Unit cost is a proxy set at 70% of shelf price, and quantities are rounded up to whole units.)*",
+      "role": "assistant"
+    }
+  ]
+}

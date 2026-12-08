@@ -1,0 +1,5 @@
+case,why_chosen,sku,wm_yr_wk,forecast,ma_4,inventory_position,reorder_point,naive_threshold_units,agent_flag,naive_flag,actual,lost_units
+caught by the agent only,largest lost sales among stockouts the agent flagged and the naive rule did not,FOODS_3_741,11609,113.09206705797494,92.75,102.88990368642547,166.78354171627151,92.75,True,False,True,83.11009631357453
+caught by both,largest lost sales among stockouts both rules flagged,FOODS_3_090,11544,530.3277872370135,495.0,0.0,741.5998576681809,495.0,True,True,True,194.0
+false alarm,highest-volume SKU-week the agent flagged that did not stock out,FOODS_3_090,11615,437.4068702577512,409.5,555.6687502848745,648.6789406889186,409.5,True,False,False,0.0
+missed by both,largest lost sales among stockouts neither rule flagged,FOODS_2_242,11544,8.995641979877623,10.25,27.20754570591727,18.81754510045573,10.25,False,False,True,19.79245429408273

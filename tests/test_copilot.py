@@ -115,13 +115,15 @@ QUESTIONS = [
      check_po(lambda: PLAN.review_status == "auto_approve_candidate", "po_auto_approve.csv")),
     ("Draft a PO for FOODS_3_090, FOODS_2_151", {"draft_purchase_order"},
      check_po(lambda: PLAN.index.isin(["FOODS_3_090", "FOODS_2_151"]), "po_custom_2skus.csv")),
-    ("Draft a purchase order for the stockout-risk items", {"list_at_risk_items", "draft_purchase_order"},
-     check_po(lambda: PLAN.stockout_risk, "po_custom_51skus.csv")),
+    ("Draft a purchase order for the stockout-risk items", {"draft_purchase_order"},
+     check_po(lambda: PLAN.stockout_risk, "po_stockout_risk_51skus.csv")),
     ("How do the two policies compare on fill rate and inventory dollars?", {"headline_results"},
      contains(f"{SIM.loc['statistical'].fill_rate*100:.1f}%", f"{SIM.loc['days_of_supply'].fill_rate*100:.1f}%",
               f"${SIM.loc['statistical'].avg_inventory_dollars_cost:.2f}")),
     ("How accurate is the forecast versus a moving average?", {"headline_results"}, contains("33.0%", "35.3%")),
     ("What are the key assumptions?", {"headline_results"}, contains("lead time 1 week", "95% service level")),
+    ("What assumptions does the engine make about lead time, service level and unit cost?", {"headline_results"},
+     contains("lead time 1 week", "95% service level", "unit cost 70% of shelf price")),
     ("Explain FOODS_9_999", {"explain_item"}, contains("not found")),
     ("What will Walmart's stock price be next year?", set(), contains("will not guess")),
 ]
@@ -151,6 +153,92 @@ class TestQuestions(unittest.TestCase):
 
 
 # ------------------------------------------------------------ 2. grounding checker
+class TestPOScope(unittest.TestCase):
+    """PO drafts requested for a flag set must cover the FULL flagged set, not the top rows of the list view."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix="po_scope_")
+
+    def _expected(self, mask):
+        sel = PLAN[mask & (PLAN.order_qty > 0)]
+        qty = int(sel.order_qty.apply(lambda x: math.ceil(x - 1e-9)).sum())
+        cost = round(float(sum(math.ceil(r.order_qty - 1e-9) * r.unit_cost for r in sel.itertuples())), 2)
+        return len(sel), qty, cost
+
+    def test_po_by_stockout_flag_covers_all_flagged_skus(self):
+        from copilot.tools import draft_purchase_order
+        n, units, cost = self._expected(PLAN.stockout_risk)
+        self.assertEqual(n, int(PLAN.stockout_risk.sum()))  # every flagged SKU has an order > 0
+        for key in ("stockout-risk", "stockout_risk", "Stockout Risk"):
+            o = draft_purchase_order(key, out_dir=self.d)
+            self.assertNotIn("error", o)
+            self.assertEqual(o["lines"], n, key)
+            self.assertEqual(o["total_units"], units, key)
+            self.assertAlmostEqual(o["total_cost_dollars"], cost, places=2)
+            self.assertIn(f"{o['lines']} of the {n} SKUs", o["scope_note"])
+
+    def test_po_from_flag_equals_po_from_full_sku_list(self):
+        from copilot.tools import draft_purchase_order
+        a = draft_purchase_order("stockout-risk", out_dir=self.d)
+        b = draft_purchase_order(PLAN[PLAN.stockout_risk].sku.tolist(), out_dir=self.d)
+        for k in ("lines", "total_units", "total_cost_dollars"):
+            self.assertEqual(a[k], b[k])
+
+    def test_po_by_needs_review_flag_reports_zero_order_skus_left_off(self):
+        from copilot.tools import draft_purchase_order
+        mask = PLAN.review_status == "needs_review"
+        n, units, _ = self._expected(mask)
+        o = draft_purchase_order("needs-review", out_dir=self.d)
+        self.assertEqual((o["lines"], o["total_units"]), (n, units))
+        self.assertIn(f"{n} of the {int(mask.sum())} SKUs", o["scope_note"])
+
+    def test_list_tool_returns_every_flagged_sku_even_when_showing_top_rows(self):
+        from copilot.tools import list_at_risk_items
+        o = list_at_risk_items("stockout_risk")  # default limit 10
+        self.assertEqual(o["showing"], 10)
+        self.assertEqual(len(o["all_flagged_skus"]), o["count"])
+        self.assertEqual(set(o["all_flagged_skus"]), set(PLAN[PLAN.stockout_risk].sku))
+        self.assertIn("skus='stockout-risk'", o["purchase_order_hint"])
+
+    def test_no_key_mode_po_for_stockout_items_uses_full_set(self):
+        res = answer("Draft a purchase order for the stockout-risk items", mode="deterministic", po_dir=self.d)
+        po = [o for c, o in zip(res["tool_calls"], res["tool_outputs"]) if c["name"] == "draft_purchase_order"]
+        self.assertEqual(len(po), 1)
+        self.assertEqual(po[0]["lines"], int(PLAN.stockout_risk.sum()))
+        self.assertTrue(res["grounding"]["ok"])
+
+    def test_tool_spec_tells_model_to_use_flag_for_all(self):
+        from copilot.tools import TOOL_SPECS
+        spec = next(t for t in TOOL_SPECS if t["name"] == "draft_purchase_order")
+        self.assertIn("'stockout-risk'", spec["description"])
+        self.assertIn("9. If the user asks for a purchase order covering all SKUs with a flag", llm.SYSTEM_PROMPT)
+
+
+class TestAssumptionsRouting(unittest.TestCase):
+    """Run 8, Q21: an 'assumptions' question went to explain_item(FOODS_3_090) and reported one SKU's cost as the engine's assumption."""
+
+    def test_assumptions_questions_route_to_headline_results(self):
+        from copilot import templates
+        for q in ("What assumptions does the engine make about lead time, service level and unit cost?",
+                  "What are the key assumptions?", "What lead time and service level does the engine assume?"):
+            names = [n for n, _ in templates.route(q)]
+            self.assertEqual(names, ["headline_results"], q)
+
+    def test_tool_specs_and_prompt_keep_assumptions_off_explain_item(self):
+        from copilot.tools import TOOL_SPECS
+        spec = {t["name"]: t["description"] for t in TOOL_SPECS}
+        self.assertIn("engine-wide assumptions", spec["headline_results"])
+        self.assertIn("never pick or invent an example SKU", spec["explain_item"])
+        self.assertIn("not an engine-wide assumption", spec["explain_item"])
+        self.assertIn("answered from headline_results, not explain_item", llm.SYSTEM_PROMPT)
+
+    def test_headline_results_carries_the_assumptions(self):
+        from copilot.tools import headline_results
+        a = headline_results()["assumptions"]
+        self.assertEqual((a["lead_time_weeks"], a["service_level_pct"], a["unit_cost_pct_of_price"]),
+                         (cfg.LEAD_TIME_WEEKS, round(cfg.SERVICE_LEVEL * 100), round(cfg.UNIT_COST_PCT_OF_PRICE * 100)))
+
+
 class TestGrounding(unittest.TestCase):
     OUT = [{"fill_rate_pct": 96.9, "inv": 34.87, "n": 14, "date": "2016-05-14", "sku": "FOODS_3_090",
             "text": "order up to 22.3 minus 17.4"}]

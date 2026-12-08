@@ -1,0 +1,122 @@
+{
+  "id": "Q10",
+  "kind": "normal",
+  "question": "Why is FOODS_1_098 a slow mover and what forecast method is used for it?",
+  "mode": "llm",
+  "tools_called": [
+    "explain_item"
+  ],
+  "seconds": 1.2,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 1.2,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "FOODS_1_098 is a slow mover because its forecast is below the slow-mover threshold. \n\nThe forecast method used for it is the 4-week moving average.",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "explain_item",
+      "args": {
+        "sku": "FOODS_1_098"
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "sku": "FOODS_1_098",
+      "abc_class": "C",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "forecast": {
+        "method_used": "4-week moving average",
+        "forecast_units": 0.5,
+        "lightgbm_units": 3.1,
+        "moving_average_4wk_units": 0.5,
+        "last_4_weeks_actual_units": [
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "safety_stock": {
+        "forecast_error_std_units": 1.4,
+        "z_value": 1.64,
+        "service_level_pct": 95.0,
+        "lead_time_weeks": 1,
+        "review_period_weeks": 1,
+        "protection_period_weeks": 2,
+        "safety_stock_units": 3.3
+      },
+      "reorder_point_units": 3.8,
+      "lead_time_demand_units": 0.5,
+      "order_up_to_units": 4.3,
+      "inventory": {
+        "on_hand_units": 5.3,
+        "on_order_units": 0.0,
+        "inventory_position_units": 5.3,
+        "gap_below_reorder_point_units": 0.0,
+        "weeks_of_cover_after_week": 10.6,
+        "overstock_threshold_weeks": 6
+      },
+      "recommended_order_units": 0.0,
+      "unit_cost_proxy_dollars": 3.21,
+      "unit_cost_pct_of_price": 70.0,
+      "shelf_price_dollars": 4.58,
+      "flags": {
+        "stockout_risk": false,
+        "overstock": true,
+        "slow_mover": true
+      },
+      "review_status": "needs_review",
+      "why": [
+        "overstock: weeks of cover is above the overstock threshold",
+        "slow_mover: forecast is below the slow-mover threshold"
+      ],
+      "actual_demand_that_week_units": 0.0,
+      "actual_lost_sales_that_week_units": 0.0
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. If the user asks for a purchase order covering all SKUs with a flag (for example \"all the stockout-risk SKUs\"), call draft_purchase_order with the flag name as the skus argument ('stockout-risk', 'overstock', 'needs-review'). Never build that PO from the top rows of list_at_risk_items. Pass a list of SKU ids only when the user names specific SKUs.\n10. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Why is FOODS_1_098 a slow mover and what forecast method is used for it?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"sku\":\"FOODS_1_098\"}",
+            "name": "explain_item"
+          },
+          "id": "call_11730365496601602487",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_11730365496601602487",
+      "content": "{\"sku\": \"FOODS_1_098\", \"abc_class\": \"C\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"forecast\": {\"method_used\": \"4-week moving average\", \"forecast_units\": 0.5, \"lightgbm_units\": 3.1, \"moving_average_4wk_units\": 0.5, \"last_4_weeks_actual_units\": [0, 0, 0, 2]}, \"safety_stock\": {\"forecast_error_std_units\": 1.4, \"z_value\": 1.64, \"service_level_pct\": 95.0, \"lead_time_weeks\": 1, \"review_period_weeks\": 1, \"protection_period_weeks\": 2, \"safety_stock_units\": 3.3}, \"reorder_point_units\": 3.8, \"lead_time_demand_units\": 0.5, \"order_up_to_units\": 4.3, \"inventory\": {\"on_hand_units\": 5.3, \"on_order_units\": 0.0, \"inventory_position_units\": 5.3, \"gap_below_reorder_point_units\": 0.0, \"weeks_of_cover_after_week\": 10.6, \"overstock_threshold_weeks\": 6}, \"recommended_order_units\": 0.0, \"unit_cost_proxy_dollars\": 3.21, \"unit_cost_pct_of_price\": 70.0, \"shelf_price_dollars\": 4.58, \"flags\": {\"stockout_risk\": false, \"overstock\": true, \"slow_mover\": true}, \"review_status\": \"needs_review\", \"why\": [\"overstock: weeks of cover is above the overstock threshold\", \"slow_mover: forecast is below the slow-mover threshold\"], \"actual_demand_that_week_units\": 0.0, \"actual_lost_sales_that_week_units\": 0.0}"
+    },
+    {
+      "content": "FOODS_1_098 is a slow mover because its forecast is below the slow-mover threshold. \n\nThe forecast method used for it is the 4-week moving average.",
+      "role": "assistant"
+    }
+  ]
+}

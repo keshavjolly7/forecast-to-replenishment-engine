@@ -7,7 +7,7 @@
 | Time | Shot (what is on screen) | Narration (say this) |
 |---|---|---|
 | 0:00-0:12 | Results tab, title and four KPI tiles | "Order too little and you lose sales; order too much and cash sits on the shelf. This engine decides how much to order, and explains why." |
-| 0:12-0:35 | Point at the four KPI cards, then the **Policy comparison** charts | "I tested it on real Walmart data: 150 food items, one store, 26 weeks held out. The usual spreadsheet rule, three weeks of supply, fills 95.4 percent of demand. The forecast-based policy fills 96.9, with 8.8 percent less inventory value per SKU, and 288 stockout weeks instead of 439." |
+| 0:12-0:35 | Point at the four KPI cards, then the **Policy comparison** charts | "I tested it on real Walmart data: 150 food items, one store, 26 weeks held out. The usual spreadsheet rule, three weeks of supply, fills 95.4 percent of demand. The forecast-based policy fills 96.9, and has 288 stockout weeks instead of 439. Inventory is about the same: three dollars lower per SKU, which is within the noise. Where it really pays off is a slower supplier: at a three-week lead time the spreadsheet rule falls to 69.7 percent and the policy holds 95.8." |
 | 0:35-0:47 | Same table, hover the overstock column | "It is not free: the overstock flag trips more often, 458 SKU-weeks against 245. I show that trade-off." |
 | 0:47-1:02 | Scroll to **Replenishment worklist**, filter is on needs_review | "The planner's worklist: forecast, safety stock, reorder point and order quantity per item. Fifty-seven percent have no stockout or overstock flag, a rule-based share, not a measured approval rate." |
 | 1:02-1:12 | Scroll to the **What if supplier lead time changes?** charts | "Lead time is where the spreadsheet breaks: at three weeks its fill rate falls to 69.7 percent. The statistical policy holds 95.8, by holding more stock." |
@@ -18,7 +18,7 @@
 
 ## Numbers on this page and where they come from
 Check each against the screen before recording (all from `outputs/tables/` or a copilot run; `replenishment_plan.csv` is rebuilt locally by the pipeline; re-run `python src/copilot_demo.py` to refresh `docs/copilot-examples.md`):
-* 95.4% / 96.9% fill rate, 8.8% lower inventory $ per SKU, 439 vs 288 stockout SKU-weeks, 245 vs 458 overstock SKU-weeks: `simulation_results.csv`.
+* 95.4% / 96.9% fill rate, inventory $ per SKU $34.87 vs $31.79 (not statistically significant: interval -$7.45 to +$0.76, README "Evidence"), 439 vs 288 stockout SKU-weeks, 245 vs 458 overstock SKU-weeks: `simulation_results.csv`.
 * 57% no-flag share (86 of 150): `replenishment_plan.csv` (`review_status`).
 * 69.7% and 95.8% at 3-week lead time: `sensitivity.csv`.
 * 51 stockout-risk SKUs, FOODS_1_006 figures, lead-time-doubles result (96.9 to 96.6, +34.8%), 71-line PO: copilot output in `docs/copilot-examples.md`.

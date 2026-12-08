@@ -1,0 +1,3 @@
+seed=20261208 bootstrap_resamples=5000 (agent-vs-naive: 2000) permutations=20000
+command: python src/backing_stats.py
+rows=49

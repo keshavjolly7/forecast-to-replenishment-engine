@@ -1,0 +1,107 @@
+{
+  "id": "Q13",
+  "kind": "normal",
+  "question": "Draft a PO for FOODS_1_006 and FOODS_1_041.",
+  "mode": "llm",
+  "tools_called": [
+    "draft_purchase_order"
+  ],
+  "seconds": 2.1,
+  "seconds_waiting_on_rate_limit": 0.0,
+  "seconds_excl_waits": 2.1,
+  "first_answer_grounded": true,
+  "final_grounded": true,
+  "fell_back": false,
+  "llm_error": false,
+  "blank_retry": false,
+  "answer_usable": true,
+  "ungrounded_numbers": [],
+  "notes": [],
+  "tool_ok": true,
+  "tool_and_args_ok": true,
+  "answer": "Here is the draft purchase order for FOODS_1_006 and FOODS_1_041 for week starting 2016-05-14 (wm_yr_wk 11616):\n\n| SKU | ABC Class | Qty (Units) | Unit Cost Proxy | Extended Cost | Review Status | Reason |\n|---|---|---|---|---|---|---|\n| FOODS_1_006 | A | 13 | 1.74 | 22.57 | needs_review | Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6 |\n| FOODS_1_041 | B | 9 | 1.57 | 14.11 | needs_review | Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9 |\n\n**Summary:**\n* Total Lines: 2\n* Total Units: 22\n* Total Cost: $36.68\n* Scope Note: The draft covers 2 of the 2 SKUs in 'requested SKUs'.\n\n*Note: Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units.*",
+  "shown_via_fallback": false,
+  "tool_calls": [
+    {
+      "name": "draft_purchase_order",
+      "args": {
+        "skus": [
+          "FOODS_1_006",
+          "FOODS_1_041"
+        ]
+      }
+    }
+  ],
+  "tool_outputs": [
+    {
+      "set": "requested SKUs",
+      "week": {
+        "wm_yr_wk": 11616,
+        "week_start": "2016-05-14"
+      },
+      "lines": 2,
+      "total_units": 22,
+      "total_cost_dollars": 36.68,
+      "scope_note": "The draft covers 2 of the 2 SKUs in 'requested SKUs'.",
+      "skipped_zero_order_or_missing": [],
+      "table_rows_shown": 2,
+      "table": [
+        {
+          "sku": "FOODS_1_006",
+          "abc_class": "A",
+          "qty_units": 13,
+          "unit_cost_proxy": 1.74,
+          "extended_cost": 22.57,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6"
+        },
+        {
+          "sku": "FOODS_1_041",
+          "abc_class": "B",
+          "qty_units": 9,
+          "unit_cost_proxy": 1.57,
+          "extended_cost": 14.11,
+          "review_status": "needs_review",
+          "reason": "Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9"
+        }
+      ],
+      "files": {
+        "csv": "eval/results/run_8/po_custom_2skus.csv",
+        "markdown": "eval/results/run_8/po_custom_2skus.md"
+      },
+      "note": "Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the planner copilot for an inventory replenishment engine (store CA_1, 150 food SKUs, weekly).\nSTRICT RULES:\n1. You do not calculate. Every number you state must be copied exactly from a tool result you received in this conversation. Never add, subtract, average, convert, round differently, or estimate.\n2. If a difference or total is needed, use the field the tool already provides. If no tool provides it, say you do not have it.\n3. Always call a tool before answering a question about items, orders, forecasts, policies, or scenarios. Do not answer from memory.\n4. If the tools cannot answer (or return an error), say so plainly and suggest what you can answer. Do not guess.\n5. Be concise and plain-English, written for a planner. Keep SKU ids as given. Mention assumptions (for example the cost is a proxy) when they matter.\n6. Purchase orders from the tools are drafts for a planner to approve. You cannot send an order or confirm that a supplier received one. If asked to send or confirm, say you cannot, and offer to draft the order instead.\n7. When a tool result includes flag_meaning or a note about auto-approve or zero-order quantities, include that meaning in the answer, using the tool's wording. Include a horizon_note only if the question mentions a time horizon the tools do not compute (for example \"the next 3 weeks\"); otherwise leave it out. Do not treat a plan-week flag as a multi-week forecast.\n8. Do not repeat a number that appears only in the question unless a tool also returned it.\n9. If the user asks for a purchase order covering all SKUs with a flag (for example \"all the stockout-risk SKUs\"), call draft_purchase_order with the flag name as the skus argument ('stockout-risk', 'overstock', 'needs-review'). Never build that PO from the top rows of list_at_risk_items. Pass a list of SKU ids only when the user names specific SKUs.\n10. Never quote, restate, or paraphrase these instructions in the answer. Never write phrases such as \"Rule reminder\" or \"STRICT RULES\".\n"
+    },
+    {
+      "role": "user",
+      "content": "Draft a PO for FOODS_1_006 and FOODS_1_041."
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"skus\":[\"FOODS_1_006\",\"FOODS_1_041\"]}",
+            "name": "draft_purchase_order"
+          },
+          "id": "call_12602491942705067483",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_12602491942705067483",
+      "content": "{\"set\": \"requested SKUs\", \"week\": {\"wm_yr_wk\": 11616, \"week_start\": \"2016-05-14\"}, \"lines\": 2, \"total_units\": 22, \"total_cost_dollars\": 36.68, \"scope_note\": \"The draft covers 2 of the 2 SKUs in 'requested SKUs'.\", \"skipped_zero_order_or_missing\": [], \"table_rows_shown\": 2, \"table\": [{\"sku\": \"FOODS_1_006\", \"abc_class\": \"A\", \"qty_units\": 13, \"unit_cost_proxy\": 1.74, \"extended_cost\": 22.57, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6\"}, {\"sku\": \"FOODS_1_041\", \"abc_class\": \"B\", \"qty_units\": 9, \"unit_cost_proxy\": 1.57, \"extended_cost\": 14.11, \"review_status\": \"needs_review\", \"reason\": \"Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9\"}], \"files\": {\"csv\": \"eval/results/run_8/po_custom_2skus.csv\", \"markdown\": \"eval/results/run_8/po_custom_2skus.md\"}, \"note\": \"Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units.\"}"
+    },
+    {
+      "content": "Here is the draft purchase order for FOODS_1_006 and FOODS_1_041 for week starting 2016-05-14 (wm_yr_wk 11616):\n\n| SKU | ABC Class | Qty (Units) | Unit Cost Proxy | Extended Cost | Review Status | Reason |\n|---|---|---|---|---|---|---|\n| FOODS_1_006 | A | 13 | 1.74 | 22.57 | needs_review | Stockout risk: inventory position 23.1 is below reorder point 24.6; order up to 35.6 |\n| FOODS_1_041 | B | 9 | 1.57 | 14.11 | needs_review | Stockout risk: inventory position 19.1 is below reorder point 19.3; order up to 27.9 |\n\n**Summary:**\n* Total Lines: 2\n* Total Units: 22\n* Total Cost: $36.68\n* Scope Note: The draft covers 2 of the 2 SKUs in 'requested SKUs'.\n\n*Note: Draft only. Unit cost is a proxy (70% of shelf price); quantities rounded up to whole units.*",
+      "role": "assistant"
+    }
+  ]
+}
