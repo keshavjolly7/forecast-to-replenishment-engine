@@ -55,6 +55,10 @@ def _data() -> dict:
         "week_start": wk_start,
         "hold": pd.read_parquet(cfg.PROCESSED / "holdout_forecasts.parquet"),
         "sim": pd.read_csv(t / "simulation_results.csv").set_index("policy"),
+        "adaptive": (pd.read_csv(t / "simulation_adaptive.csv")
+                     if (t / "simulation_adaptive.csv").exists() else None),
+        "tune": (pd.read_csv(t / "dos_adaptive_tune.csv")
+                 if (t / "dos_adaptive_tune.csv").exists() else None),
         "sim_abc": pd.read_csv(t / "simulation_results_by_abc.csv"),
         "model": pd.read_csv(t / "model_metrics.csv").set_index("method"),
         "model_abc": pd.read_csv(t / "model_metrics_by_abc.csv"),
@@ -142,6 +146,7 @@ def headline_results() -> dict:
             "avg_inventory_dollars_cost_pct": _r((s.avg_inventory_dollars_cost / a.avg_inventory_dollars_cost - 1) * 100, 1),
             **_inventory_evidence("inv_diff_L1"),
         },
+        **_adaptive_headline(d, s),
         "forecast_wape_pct": {
             "hybrid_lgbm_AB_ma4_C": _pct(m.loc["hybrid", "WAPE"]),
             "lightgbm_only": _pct(m.loc["lgbm", "WAPE"]),
@@ -155,6 +160,51 @@ def headline_results() -> dict:
                      "auto-approve purchase-order draft."),
         },
     }
+
+
+def _adaptive_buffer(d) -> float | None:
+    tune = d.get("tune")
+    if tune is None or "chosen" not in tune.columns:
+        return None
+    chosen = tune[tune.chosen.astype(bool)]
+    if chosen.empty:
+        return None
+    return float(chosen.buffer_weeks.iloc[0])
+
+
+def _adaptive_row(d, lead_time: int):
+    ada = d.get("adaptive")
+    if ada is None:
+        return None
+    rows = ada[(ada.policy == "days_of_supply_adaptive") & (ada.lead_time_weeks == lead_time)]
+    return None if rows.empty else rows.iloc[0]
+
+
+def _adaptive_headline(d, statistical) -> dict:
+    row = _adaptive_row(d, cfg.LEAD_TIME_WEEKS)
+    buf = _adaptive_buffer(d)
+    if row is None or buf is None:
+        return {}
+    out = {
+        "adaptive_spreadsheet_policy": {
+            "cover_weeks": _r(row.dos_cover_weeks, 1),
+            "buffer_weeks": _r(buf, 1),
+            "fill_rate_pct": _pct(row.fill_rate),
+            "avg_inventory_dollars_cost": _r(row.avg_inventory_dollars_cost),
+            "lost_sales_units": _r(row.lost_sales_units, 0),
+            "stockout_sku_weeks": int(row.stockout_sku_weeks),
+            "overstock_sku_weeks": int(row.overstock_sku_weeks),
+            "note": ("Fair spreadsheet baseline: cover = lead time + review + buffer. "
+                     "Buffer chosen on the calibration window, not the holdout."),
+        },
+        "statistical_vs_adaptive": {
+            "fill_rate_pp": _r((statistical.fill_rate - row.fill_rate) * 100, 1),
+            "avg_inventory_dollars_cost_diff": _r(
+                statistical.avg_inventory_dollars_cost - row.avg_inventory_dollars_cost),
+            **_inventory_evidence("inv_diff_adaptive_L1"),
+        },
+    }
+    return out
 
 
 # ----------------------------------------------------------------- tool 1: list
@@ -323,11 +373,32 @@ def what_if(lead_time: float = None, service_level: float = None) -> dict:
     L, sl = int(L), round(float(sl), 4)
     a, b = _run_policies(L, sl)
     a0, b0 = _run_policies(cfg.LEAD_TIME_WEEKS, round(cfg.SERVICE_LEVEL, 4))
+    d = _data()
+    buf = _adaptive_buffer(d)
+    adaptive_block = {}
+    if buf is not None:
+        sigma_map = sim._sigma_map(d["sigma"])
+        a2 = sim.simulate_policy(d["hold"], d["prices"], sigma_map, "days_of_supply_adaptive",
+                                 lead_time=L, service_level=np.nan, buffer_weeks=buf)
+        a2s = sim.summarize(a2)
+        adaptive_block = {
+            "adaptive_spreadsheet_policy": {
+                **_summ(a2s),
+                "cover_weeks": _r(pol.adaptive_cover_weeks(L, cfg.REVIEW_PERIOD_WEEKS, buf), 1),
+                "buffer_weeks": _r(buf, 1),
+            },
+            "statistical_vs_adaptive": {
+                "fill_rate_pp": _r((b.fill_rate - a2s.fill_rate) * 100, 1),
+                "avg_inventory_dollars_cost_pct": _r(
+                    (b.avg_inventory_dollars_cost / a2s.avg_inventory_dollars_cost - 1) * 100, 1),
+            },
+        }
     return {
         "scenario": {"lead_time_weeks": L, "service_level_pct": _pct(sl, 1),
                      "spreadsheet_cover_weeks": cfg.DOS_COVER_WEEKS, "holdout_weeks": cfg.HOLDOUT_WEEKS},
         "statistical_policy": _summ(b),
         "spreadsheet_policy": _summ(a),
+        **adaptive_block,
         "statistical_vs_spreadsheet": {
             "fill_rate_pp": _r((b.fill_rate - a.fill_rate) * 100, 1),
             "avg_inventory_dollars_cost_pct": _r((b.avg_inventory_dollars_cost / a.avg_inventory_dollars_cost - 1) * 100, 1),

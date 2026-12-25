@@ -102,7 +102,7 @@ Question: *what happens when supplier lead time or the service target changes?*
 * Line chart 2: same axis and legend, Y = `Scenario Inventory $ per SKU` (chart title must say "per SKU").
 * Table: `scenario_label`, `Scenario Fill Rate`, `Scenario Inventory $ per SKU`, `Scenario Inventory $ Total`, `Scenario Stockout SKU-Weeks`, `Scenario Lost Sales Units`.
 * Text box: "Only lead times of 1-3 weeks and service levels of 90/95/98% were simulated. For any other value, use the Streamlit copilot (it re-runs the simulation) instead of reading between the points."
-* Takeaway line (check it against the table before keeping it): the spreadsheet rule's fill rate falls from 95.4% to 84.4% to 69.7% as lead time goes 1 to 2 to 3 weeks, while the 95% statistical policy stays between 95.8% and 96.9%, at the cost of holding more inventory dollars per SKU ($31.79 to $55.15).
+* Takeaway line (check it against the table before keeping it): the original spreadsheet rule's fill rate falls from 95.4% to 84.4% to 69.7% as lead time goes 1 to 2 to 3 weeks, because cover stays at 3 weeks. That is not a fair lead-time comparison. Against the adaptive spreadsheet in `outputs/tables/simulation_adaptive.csv`, fill rates stay close and the statistical policy holds less inventory. The 95% statistical policy stays between 95.8% and 96.9%, with inventory dollars per SKU rising from $31.79 to $55.15.
 
 ## Step 7. Finish
 * **File > Save as** `powerbi/replenishment_report.pbix` (git-ignored: it embeds the data).

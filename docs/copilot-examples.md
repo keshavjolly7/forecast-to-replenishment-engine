@@ -48,10 +48,12 @@ Tools called: what_if{'lead_time': 2}
 - **Statistical policy:** fill rate 96.6%, average inventory per SKU $42.85 at cost, 1967 units of lost sales, 303 stockout SKU-weeks.
 - **Spreadsheet policy:** fill rate 84.4%, average inventory per SKU $19.26 at cost, 9008 units of lost sales, 1165 stockout SKU-weeks.
 - **Statistical vs spreadsheet:** fill rate 12.2 points higher, inventory value 122.5% higher.
+- **Adaptive spreadsheet** (cover 5 weeks; this rule has no service-level setting): fill rate 96.4%, average inventory per SKU $69.89 at cost.
+- **Statistical vs adaptive spreadsheet:** fill rate 0.2 points higher.
 - **Statistical vs the default scenario** (lead time 1 week, 95.0% service): fill rate 96.9% -> 96.6% (0.3 points lower), inventory $31.79 -> $42.85 (34.8% higher).
 Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.
 
-*Grounding check: passed (23 numbers checked).*
+*Grounding check: passed (27 numbers checked).*
 
 ## Q: What if lead time is 3 weeks and service level 98%?
 
@@ -61,10 +63,12 @@ Tools called: what_if{'lead_time': 3, 'service_level': 98.0}
 - **Statistical policy:** fill rate 97.0%, average inventory per SKU $63.09 at cost, 1747 units of lost sales, 220 stockout SKU-weeks.
 - **Spreadsheet policy:** fill rate 69.7%, average inventory per SKU $14.30 at cost, 17491 units of lost sales, 1754 stockout SKU-weeks.
 - **Statistical vs spreadsheet:** fill rate 27.3 points higher, inventory value 341.3% higher.
+- **Adaptive spreadsheet** (cover 6 weeks; this rule has no service-level setting): fill rate 95.3%, average inventory per SKU $77.77 at cost.
+- **Statistical vs adaptive spreadsheet:** fill rate 1.6 points higher.
 - **Statistical vs the default scenario** (lead time 1 week, 95.0% service): fill rate 96.9% -> 97.0% (0.1 points higher), inventory $31.79 -> $63.09 (98.5% higher).
 Re-run of the project's 26-week replay (src/simulate.py); demand is the actual holdout sales; orders are not rounded to packs.
 
-*Grounding check: passed (23 numbers checked).*
+*Grounding check: passed (27 numbers checked).*
 
 ## Q: Draft a purchase order for the auto-approve set
 
@@ -103,11 +107,13 @@ Tools called: headline_results{}
 **Headline results** (store CA_1, FOODS, 150 SKUs, weekly, 26-week replay). Assumptions: lead time 1 week, 95% service level, unit cost 70% of shelf price, spreadsheet rule covers 3 weeks.
 - **Statistical policy:** fill rate 96.9%, average inventory per SKU $31.79 at cost, 1795 lost units, 288 stockout SKU-weeks, 458 overstock SKU-weeks.
 - **Spreadsheet policy:** fill rate 95.4%, average inventory per SKU $34.87 at cost, 2671 lost units, 439 stockout SKU-weeks, 245 overstock SKU-weeks.
-- **Difference:** fill rate 1.5 points higher; inventory value 8.8% lower, but the difference (-$3.08 per SKU, 95% interval -$7.45 to +$0.76, p = 0.15) is not statistically significant: the two policies hold about the same inventory.
+- **Difference:** fill rate 1.5 points higher; inventory difference -$3.08 per SKU (95% interval -$7.45 to +$0.76, p = 0.15): not statistically significant; the two policies hold about the same inventory.
+- **Adaptive spreadsheet** (cover 4 weeks = lead time + review + 2-week buffer, tuned on calibration): fill rate 97.5%, average inventory per SKU $63.71 at cost, 166 stockout SKU-weeks.
+- **Statistical vs adaptive spreadsheet:** fill rate 0.6 points lower; inventory difference -$31.92 per SKU.
 - **Forecast error (WAPE):** hybrid 33.0%, LightGBM only 33.5%, 4-week moving average 35.3%.
 - **Auto-approve candidates:** 86 of 150 SKUs (57.3%), a rule-based share, not a measured planner approval rate. 15 of 86 have a recommended order of zero and would not appear on an auto-approve purchase-order draft; 71 have a positive order.
 
-*Grounding check: passed (32 numbers checked).*
+*Grounding check: passed (38 numbers checked).*
 
 ## Q: What will Walmart's stock price be next year?
 

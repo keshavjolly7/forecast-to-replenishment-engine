@@ -44,7 +44,13 @@ RANDOM_SEED = 42
 # past forecast *errors* (not raw demand volatility) without peeking at the holdout.
 CALIBRATION_WEEKS = 26
 # Days-of-supply spreadsheet policy: order up to this many weeks of the 4-week MA.
+# This cover does NOT grow with lead time. It is the original comparison rule.
 DOS_COVER_WEEKS = 3
+# Fair adaptive spreadsheet rule: cover = lead time + review period + buffer.
+# The buffer is chosen on the 26-week calibration window (never the holdout) by
+# src/simulate.py: smallest candidate whose calibration fill rate is at least
+# SERVICE_LEVEL; if none reach it, the candidate with the highest fill rate.
+DOS_ADAPTIVE_BUFFER_CANDIDATES = (0, 1, 2, 3)
 # Flag "overstock" when end-of-week on-hand exceeds this many weeks of the forecast.
 OVERSTOCK_COVER_WEEKS = 6
 # Slow-mover flag: mean weekly demand below this (units).

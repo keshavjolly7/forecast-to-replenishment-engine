@@ -55,6 +55,8 @@ class TestTableMatchesSourceFiles(unittest.TestCase):
         cls.sim = pd.read_csv(ROOT / "outputs" / "tables" / "simulation_results.csv").set_index("policy")
         cls.sens = pd.read_csv(ROOT / "outputs" / "tables" / "sensitivity.csv")
         cls.replay = json.loads((ROOT / "eval" / "results" / "agent_replay" / "summary.json").read_text())
+        cls.ada = pd.read_csv(ROOT / "outputs" / "tables" / "simulation_adaptive.csv")
+        cls.tune = pd.read_csv(ROOT / "outputs" / "tables" / "dos_adaptive_tune.csv")
 
     def test_fill_rates_equal_simulation_results(self):
         self.assertAlmostEqual(self.t.loc["fill_policy_L1", "estimate"], self.sim.loc["statistical", "fill_rate"], places=9)
@@ -91,6 +93,13 @@ class TestTableMatchesSourceFiles(unittest.TestCase):
         # a bootstrap percentile interval may sit slightly off a skewed estimate; none should be far off
         for i, r in bad.iterrows():
             self.assertLess(min(abs(r.estimate - r.ci95_low), abs(r.estimate - r.ci95_high)), 0.02, i)
+
+    def test_adaptive_fill_rates_equal_simulation_adaptive(self):
+        for L in (1, 2, 3):
+            a = self.ada[(self.ada.lead_time_weeks == L) & (self.ada.policy == "days_of_supply_adaptive")].fill_rate.iloc[0]
+            self.assertAlmostEqual(self.t.loc[f"fill_adaptive_L{L}", "estimate"], a, places=9)
+        chosen = self.tune[self.tune.chosen].iloc[0]
+        self.assertAlmostEqual(self.t.loc["fill_adaptive_cal_chosen", "estimate"], chosen.fill_rate, places=9)
 
     def test_every_row_names_its_source_file(self):
         for i, r in self.t.iterrows():

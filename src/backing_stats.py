@@ -150,6 +150,93 @@ def policy_vs_rule(inp, rng, L: int):
     return dos, stat
 
 
+def _adaptive_buffer(inp) -> float:
+    """Re-tune on calibration so backing_stats does not depend on a stale config value."""
+    cal = sim.calibration_forecasts()
+    chosen, _ = sim.tune_adaptive_buffer(cal, inp["prices"], inp["sigma_map"])
+    return chosen
+
+
+def policy_vs_adaptive(inp, rng, L: int, buffer_weeks: float):
+    """Statistical policy vs the fair adaptive spreadsheet rule at lead time L."""
+    hold, prices, sig = inp["hold"], inp["prices"], inp["sigma_map"]
+    ada = sim.simulate_policy(hold, prices, sig, "days_of_supply_adaptive", L, np.nan,
+                              buffer_weeks=buffer_weeks)
+    stat = sim.simulate_policy(hold, prices, sig, "statistical", L, cfg.SERVICE_LEVEL)
+    A, B = per_sku(stat), per_sku(ada).reindex(per_sku(stat).index)
+    skus = len(A)
+    tag = f"L{L}"
+    src = "outputs/tables/simulation_adaptive.csv"
+    cover = L + cfg.REVIEW_PERIOD_WEEKS + buffer_weeks
+    D = A.demand.values
+    la, lb = A.lost.values, B.lost.values
+    ia, ib = A.inv.values, B.inv.values
+    sa, sb = A.so.values, B.so.values
+    oa, ob = A.ov.values, B.ov.values
+    nw = int(A.weeks.iloc[0])
+    idx = rng.integers(0, skus, size=(BOOT, skus))
+
+    def fill(l, d, ix):
+        return 1 - l[ix].sum(1) / d[ix].sum(1)
+    fa, fb = 1 - la.sum() / D.sum(), 1 - lb.sum() / D.sum()
+    bfa, bfb = fill(la, D, idx), fill(lb, D, idx)
+    add(f"fill_adaptive_{tag}", f"adaptive spreadsheet (cover {cover:g} wk), lead time {L} wk",
+        "fill rate", skus, fb, *pct(bfb), method="bootstrap over SKUs", unit="share of demand", source=src)
+    d = bfa - bfb
+    p = sign_flip_p(lb - la, rng)
+    add(f"fill_diff_adaptive_{tag}", f"policy minus adaptive spreadsheet, lead time {L} wk",
+        "fill rate difference", skus, fa - fb, *pct(d),
+        test="paired sign-flip permutation over SKUs", p=p, method="paired bootstrap over SKUs",
+        unit="share of demand", source=src,
+        note=f"n = {skus} SKUs x {nw} weeks; buffer {buffer_weeks:g} wk chosen on calibration")
+    bia, bib = ia[idx].mean(1), ib[idx].mean(1)
+    di = ia - ib
+    add(f"inv_diff_adaptive_{tag}", f"policy minus adaptive spreadsheet, lead time {L} wk",
+        "avg inventory $ per SKU (at cost)", skus, ia.mean() - ib.mean(),
+        *pct(bia - bib), test="paired sign-flip permutation over SKUs", p=sign_flip_p(di, rng),
+        method="paired bootstrap over SKUs", unit="dollars", source=src,
+        note=f"policy ${ia.mean():.2f} vs adaptive ${ib.mean():.2f} per SKU")
+    n_sw = int(A.weeks.sum())
+    lo, hi = wilson(int(sb.sum()), n_sw)
+    bs = (sb[idx].sum(1)) / (A.weeks.values[idx].sum(1))
+    add(f"stockout_adaptive_{tag}", f"adaptive spreadsheet, lead time {L} wk",
+        "stockout SKU-week share", n_sw, sb.sum() / n_sw, lo, hi,
+        method=f"Wilson (SKU-weeks treated as independent); bootstrap over SKUs: {pct(bs)[0]:.4f}-{pct(bs)[1]:.4f}",
+        unit="share of SKU-weeks", source=src)
+    bso = (sa[idx].sum(1) - sb[idx].sum(1)) / A.weeks.values[idx].sum(1)
+    add(f"stockout_diff_adaptive_{tag}", f"policy minus adaptive spreadsheet, lead time {L} wk",
+        "stockout SKU-week share difference", n_sw, (sa.sum() - sb.sum()) / n_sw, *pct(bso),
+        method="paired bootstrap over SKUs", unit="share of SKU-weeks", source=src,
+        note=f"policy {int(sa.sum())} vs adaptive {int(sb.sum())} stockout SKU-weeks")
+    bov = (oa[idx].sum(1) - ob[idx].sum(1)) / A.weeks.values[idx].sum(1)
+    add(f"overstock_diff_adaptive_{tag}", f"policy minus adaptive spreadsheet, lead time {L} wk",
+        "overstock SKU-week share difference", n_sw, (oa.sum() - ob.sum()) / n_sw, *pct(bov),
+        method="paired bootstrap over SKUs", unit="share of SKU-weeks", source=src,
+        note=f"policy {int(oa.sum())} vs adaptive {int(ob.sum())} overstock SKU-weeks")
+    return ada, stat
+
+
+def calibration_tune_stats(inp, rng, buffer_weeks: float):
+    """Fill rate of each candidate buffer on the calibration window."""
+    cal = sim.calibration_forecasts()
+    for buf in cfg.DOS_ADAPTIVE_BUFFER_CANDIDATES:
+        ada = sim.simulate_policy(cal, inp["prices"], inp["sigma_map"], "days_of_supply_adaptive",
+                                  cfg.LEAD_TIME_WEEKS, np.nan, buffer_weeks=buf)
+        g = ada.groupby("sku")
+        lost, demand = g.lost_sales.sum().values, g.demand.sum().values
+        skus = len(lost)
+        idx = rng.integers(0, skus, size=(BOOT, skus))
+        fill = 1 - lost.sum() / demand.sum()
+        bfill = 1 - lost[idx].sum(1) / demand[idx].sum(1)
+        tag = "chosen" if buf == buffer_weeks else f"buf{buf:g}"
+        add(f"fill_adaptive_cal_{tag}",
+            f"adaptive spreadsheet, buffer {buf:g} wk, calibration window",
+            "fill rate", skus, fill, *pct(bfill), method="bootstrap over SKUs", unit="share of demand",
+            source="outputs/tables/dos_adaptive_tune.csv",
+            note=f"n = {skus} SKUs x {cfg.CALIBRATION_WEEKS} calibration weeks; holdout not used"
+                 + ("; chosen by the selection rule" if buf == buffer_weeks else ""))
+
+
 # ----------------------------------------------------------------------------- B. forecast error
 def forecast_error(inp, rng):
     h = inp["hold"]
@@ -342,6 +429,12 @@ def main() -> int:
     ex = example_cases(df, inp)
     print("D. language-model runs ...", flush=True)
     llm_runs()
+    # Adaptive comparisons run last so the original rows keep the same RNG stream.
+    print("E. policy vs adaptive spreadsheet rule ...", flush=True)
+    buf = _adaptive_buffer(inp)
+    calibration_tune_stats(inp, rng, buf)
+    for L in (1, 2, 3):
+        policy_vs_adaptive(inp, rng, L, buf)
     out = pd.DataFrame(ROWS)
     out.to_csv(OUT_T / "backing_stats.csv", index=False)
     ex.to_csv(OUT_T / "example_cases.csv", index=False)

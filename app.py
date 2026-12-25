@@ -226,10 +226,22 @@ with tab_results:
                 "outputs/tables/backing_stats.csv, id inv_diff_L1)."
             )
         st.caption(
-            "Deltas compare the statistical policy with the 3-week spreadsheet rule over the same 26 weeks. "
-            "Auto-approve means the SKU has no stockout-risk or overstock flag in the plan week. "
+            "Deltas compare the statistical policy with the original 3-week spreadsheet rule over the same 26 weeks. "
+            "That rule keeps 3 weeks of cover even when lead time grows. "
+            "A lead-time-scaled spreadsheet (cover = lead time + review + a buffer tuned on the calibration weeks) "
+            "is reported in the caption below. Auto-approve means the SKU has no stockout-risk or overstock flag in the plan week. "
             "Overstock SKU-weeks *rise* under the statistical policy (a real trade-off; see the class breakdown)."
         )
+        ada = load("simulation_adaptive.csv")
+        if ada is not None:
+            a1 = ada[(ada.policy == "days_of_supply_adaptive") & (ada.lead_time_weeks == 1)].iloc[0]
+            st.caption(
+                f"Lead-time-scaled spreadsheet at lead time 1 week (cover {a1.dos_cover_weeks:.0f} weeks): "
+                f"fill rate {a1.fill_rate:.1%}, inventory ${a1.avg_inventory_dollars_cost:.2f} per SKU. "
+                f"Statistical policy: fill rate {stat.fill_rate:.1%}, inventory ${stat.avg_inventory_dollars_cost:.2f} per SKU. "
+                "Fill rates are close; the statistical policy holds less inventory. "
+                "See outputs/tables/simulation_adaptive.csv and backing_stats.csv."
+            )
 
         # --- Policy comparison charts (fill rate and inventory $ per SKU) ---
         st.subheader("Policy comparison")
@@ -594,12 +606,27 @@ with tab_results:
         w1, w2 = st.columns(2)
         w1.altair_chart(style_chart(fill_line, "Fill rate vs lead time", height=300), width="stretch")
         w2.altair_chart(style_chart(inv_line, "Inventory $ per SKU vs lead time", height=300), width="stretch")
-        st.caption(
-            "The spreadsheet rule still targets 3 weeks of cover when lead time grows, so its fill rate falls. "
-            "The statistical policy scales safety stock with lead time and holds fill rate by holding more inventory. "
-            "Only lead times of 1, 2 and 3 weeks and service levels of 90/95/98% were precomputed; "
-            "for any other value, ask the copilot, which re-runs the simulation."
-        )
+        ada = load("simulation_adaptive.csv")
+        if ada is not None:
+            a3 = ada[(ada.policy == "days_of_supply_adaptive") & (ada.lead_time_weeks == 3)].iloc[0]
+            s3 = ada[(ada.policy == "statistical") & (ada.lead_time_weeks == 3)].iloc[0]
+            st.caption(
+                "The original spreadsheet rule still targets 3 weeks of cover when lead time grows, so its fill rate falls. "
+                "That is not a fair lead-time comparison, because cover does not grow with lead time. "
+                f"A fair adaptive spreadsheet raises cover with lead time: at 3 weeks it fills {a3.fill_rate:.1%} "
+                f"with ${a3.avg_inventory_dollars_cost:.2f} per SKU, against {s3.fill_rate:.1%} and "
+                f"${s3.avg_inventory_dollars_cost:.2f} for the statistical policy. "
+                "The statistical policy scales safety stock with lead time. "
+                "Only lead times of 1, 2 and 3 weeks and service levels of 90/95/98% were precomputed; "
+                "for any other value, ask the copilot, which re-runs the simulation."
+            )
+        else:
+            st.caption(
+                "The spreadsheet rule still targets 3 weeks of cover when lead time grows, so its fill rate falls. "
+                "The statistical policy scales safety stock with lead time and holds fill rate by holding more inventory. "
+                "Only lead times of 1, 2 and 3 weeks and service levels of 90/95/98% were precomputed; "
+                "for any other value, ask the copilot, which re-runs the simulation."
+            )
         with st.expander("Exact sensitivity table (from sensitivity.csv)"):
             st.dataframe(
                 sens[["policy", "lead_time_weeks", "service_level", "fill_rate",
