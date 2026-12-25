@@ -10,6 +10,7 @@ powerbi/data/*
 outputs/interfaces/
 outputs/copilot/
 outputs/tables/simulation_weekly.csv
+outputs/tables/simulation_weekly_adaptive.csv
 outputs/tables/replenishment_plan.csv
 outputs/tables/forecast_error_sigma.csv
 # Draft purchase orders list SKU-level quantities built from M5, so they stay local too.

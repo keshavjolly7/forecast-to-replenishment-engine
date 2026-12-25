@@ -84,8 +84,8 @@ def _inventory_phrase(d: dict) -> str:
     if sig:
         return (f"{base} (difference {_money_signed(d['avg_inventory_dollars_cost_diff'])} per SKU, "
                 f"95% interval {_money_signed(lo)} to {_money_signed(hi)}, p {pt}: statistically significant).")
-    return (f"{base}, but the difference ({_money_signed(d['avg_inventory_dollars_cost_diff'])} per SKU, "
-            f"95% interval {_money_signed(lo)} to {_money_signed(hi)}, p {pt}) is not statistically significant: "
+    return (f"inventory difference {_money_signed(d['avg_inventory_dollars_cost_diff'])} per SKU "
+            f"(95% interval {_money_signed(lo)} to {_money_signed(hi)}, p {pt}): not statistically significant; "
             "the two policies hold about the same inventory.")
 
 
@@ -182,6 +182,7 @@ def render_what_if(r: dict) -> str:
         f"{_f(sp['lost_sales_units'], 0)} units of lost sales, {sp['stockout_sku_weeks']} stockout SKU-weeks.",
         f"- **Statistical vs spreadsheet:** fill rate {abs(d['fill_rate_pp']):.1f} points {_sign_word(d['fill_rate_pp'])}, "
         f"{_inventory_phrase(d)}",
+        *_adaptive_what_if_lines(r),
         f"- **Statistical vs the default scenario** (lead time {df['lead_time_weeks']} week, {_f(df['service_level_pct'])}% service): "
         f"fill rate {_f(df['statistical_fill_rate_pct'])}% -> {_f(st['fill_rate_pct'])}% ({abs(ch['fill_rate_pp']):.1f} points {_sign_word(ch['fill_rate_pp'])}), "
         f"inventory {_money(df['statistical_avg_inventory_dollars_cost'])} -> {_money(st['avg_inventory_dollars_cost'])} "
@@ -219,10 +220,40 @@ def render_headline(r: dict) -> str:
         f"{_f(a['lost_sales_units'], 0)} lost units, {a['stockout_sku_weeks']} stockout SKU-weeks, {a['overstock_sku_weeks']} overstock SKU-weeks.",
         f"- **Difference:** fill rate {abs(d['fill_rate_pp']):.1f} points {_sign_word(d['fill_rate_pp'])}; "
         f"{_inventory_phrase(d)}",
+        *_adaptive_headline_lines(r),
         f"- **Forecast error (WAPE):** hybrid {_f(w['hybrid_lgbm_AB_ma4_C'])}%, LightGBM only {_f(w['lightgbm_only'])}%, "
         f"4-week moving average {_f(w['moving_average_4wk'])}%.",
         f"- **Auto-approve candidates:** {au['count']} of {au['of_skus']} SKUs ({_f(au['share_pct'])}%), a rule-based share, not a measured planner approval rate. {au['with_zero_order_qty']} of {au['count']} have a recommended order of zero and would not appear on an auto-approve purchase-order draft; {au['with_positive_order_qty']} have a positive order.",
     ])
+
+
+def _adaptive_headline_lines(r: dict) -> list[str]:
+    ada = r.get("adaptive_spreadsheet_policy")
+    vs = r.get("statistical_vs_adaptive")
+    if not ada or not vs:
+        return []
+    return [
+        f"- **Adaptive spreadsheet** (cover {_f(ada['cover_weeks'], 0)} weeks = lead time + review + "
+        f"{_f(ada['buffer_weeks'], 0)}-week buffer, tuned on calibration): fill rate {_f(ada['fill_rate_pct'])}%, "
+        f"average inventory per SKU {_money(ada['avg_inventory_dollars_cost'])} at cost, "
+        f"{ada['stockout_sku_weeks']} stockout SKU-weeks.",
+        f"- **Statistical vs adaptive spreadsheet:** fill rate {abs(vs['fill_rate_pp']):.1f} points "
+        f"{_sign_word(vs['fill_rate_pp'])}; inventory difference {_money_signed(vs['avg_inventory_dollars_cost_diff'])} per SKU.",
+    ]
+
+
+def _adaptive_what_if_lines(r: dict) -> list[str]:
+    ada = r.get("adaptive_spreadsheet_policy")
+    vs = r.get("statistical_vs_adaptive")
+    if not ada or not vs:
+        return []
+    return [
+        f"- **Adaptive spreadsheet** (cover {_f(ada['cover_weeks'], 0)} weeks; this rule has no service-level setting): "
+        f"fill rate {_f(ada['fill_rate_pct'])}%, "
+        f"average inventory per SKU {_money(ada['avg_inventory_dollars_cost'])} at cost.",
+        f"- **Statistical vs adaptive spreadsheet:** fill rate {abs(vs['fill_rate_pp']):.1f} points "
+        f"{_sign_word(vs['fill_rate_pp'])}.",
+    ]
 
 
 RENDERERS = {"headline_results": render_headline, "list_at_risk_items": render_list,

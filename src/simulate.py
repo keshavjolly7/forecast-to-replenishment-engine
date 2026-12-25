@@ -1,10 +1,15 @@
 """
 simulate.py - replay the 26-week holdout as if we had been the planner.
 
-Two policies, same demand, same lead time, same starting rule:
+Three policies, same demand, same lead time, same starting rule:
 
-  Policy A  "days-of-supply spreadsheet"
+  Policy A  "days-of-supply spreadsheet" (original, fixed cover)
             Order up to 3 weeks of the 4-week moving average. No statistical SS.
+            Cover does not grow with lead time.
+
+  Policy A2 "adaptive days-of-supply" (fair spreadsheet baseline)
+            Order up to (lead time + review + buffer) weeks of the 4-week MA.
+            Buffer is chosen on the calibration window, not the holdout.
 
   Policy B  "statistical / forecast"
             Order up to (L+R)*weekly_forecast + safety stock, using the
@@ -32,6 +37,8 @@ Outputs (all under outputs/tables/):
   simulation_weekly.csv        one row per SKU-week-policy (for charts / Power BI)
   replenishment_plan.csv       last holdout week, policy B, with flags
   sensitivity.csv              service level 90/95/98% x lead time 1/2/3 weeks
+  dos_adaptive_tune.csv        calibration fill rate for each candidate buffer
+  simulation_adaptive.csv      adaptive spreadsheet vs statistical policy, L=1/2/3
 
 Run:  python src/simulate.py
 """
@@ -61,14 +68,25 @@ def _sigma_map(sigma: pd.DataFrame) -> dict:
     return out
 
 
+def _dos_cover_for(policy_name, lead_time, cover_weeks=None, buffer_weeks=None):
+    """Weeks of cover for a spreadsheet policy. Adaptive cover grows with L+R."""
+    if policy_name == "days_of_supply_adaptive":
+        if buffer_weeks is None:
+            raise ValueError("days_of_supply_adaptive needs buffer_weeks")
+        return pol.adaptive_cover_weeks(lead_time, cfg.REVIEW_PERIOD_WEEKS, buffer_weeks)
+    return cfg.DOS_COVER_WEEKS if cover_weeks is None else cover_weeks
+
+
 def simulate_policy(hold, prices, sigma_map, policy_name, lead_time, service_level,
-                    cover_weeks=None):
+                    cover_weeks=None, buffer_weeks=None):
     """Return per-SKU-week rows for one policy under one (L, service level)."""
     z = pol.z_from_service_level(service_level) if policy_name == "statistical" else None
     weeks = list(hold.wm_yr_wk.sort_values().unique())
     week_i = {w: i for i, w in enumerate(weeks)}
     L = lead_time
     R = cfg.REVIEW_PERIOD_WEEKS
+    dos_cover = None if policy_name == "statistical" else _dos_cover_for(
+        policy_name, L, cover_weeks, buffer_weeks)
     rows = []
 
     for sku, g in hold.groupby("sku", sort=False):
@@ -83,7 +101,7 @@ def simulate_policy(hold, prices, sigma_map, policy_name, lead_time, service_lev
             S0 = pol.order_up_to(first.hybrid, ss0, L, R)
         else:
             ss0 = 0.0
-            S0 = pol.dos_order_up_to(first.ma_4, cover_weeks)
+            S0 = pol.dos_order_up_to(first.ma_4, dos_cover)
         on_hand = float(S0)
         # pipeline[k] = quantity that will arrive at the start of holdout week k
         pipeline = [0.0] * (len(weeks) + int(L) + 2)
@@ -101,7 +119,7 @@ def simulate_policy(hold, prices, sigma_map, policy_name, lead_time, service_lev
                 fc = float(rec.hybrid)
             else:
                 ss = 0.0
-                S = pol.dos_order_up_to(rec.ma_4, cover_weeks)
+                S = pol.dos_order_up_to(rec.ma_4, dos_cover)
                 rop = S  # no separate ROP in a pure order-up-to spreadsheet rule
                 fc = float(rec.ma_4)
 
@@ -177,6 +195,54 @@ def flags_for_plan(plan: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def calibration_forecasts() -> pd.DataFrame:
+    """Forecasts for the 26 weeks before the holdout. Used only to tune the buffer."""
+    fc = pd.read_parquet(cfg.PROCESSED / "lgbm_forecasts.parquet")
+    hold_weeks = set(pd.read_parquet(cfg.PROCESSED / "holdout_forecasts.parquet").wm_yr_wk)
+    cal = fc[~fc.wm_yr_wk.isin(hold_weeks)].copy()
+    if cal.wm_yr_wk.nunique() != cfg.CALIBRATION_WEEKS:
+        raise RuntimeError(
+            f"expected {cfg.CALIBRATION_WEEKS} calibration weeks, got {cal.wm_yr_wk.nunique()}")
+    return cal
+
+
+def tune_adaptive_buffer(cal, prices, sigma_map, lead_time=None):
+    """Pick the adaptive-DOS buffer on the calibration window. Never uses the holdout.
+
+    Returns (chosen_buffer, tune_table). The selection rule is in
+    policy.choose_adaptive_buffer: smallest buffer whose calibration fill rate
+    is at least SERVICE_LEVEL; otherwise the highest fill rate.
+    """
+    L = cfg.LEAD_TIME_WEEKS if lead_time is None else lead_time
+    rows = []
+    fill_by_buffer = {}
+    for buf in cfg.DOS_ADAPTIVE_BUFFER_CANDIDATES:
+        sim = simulate_policy(cal, prices, sigma_map, "days_of_supply_adaptive",
+                              lead_time=L, service_level=np.nan, buffer_weeks=buf)
+        s = summarize(sim)
+        fill_by_buffer[buf] = float(s.fill_rate)
+        rows.append({
+            "buffer_weeks": buf,
+            "cover_weeks": pol.adaptive_cover_weeks(L, cfg.REVIEW_PERIOD_WEEKS, buf),
+            "lead_time_weeks": L,
+            "n_skus": int(cal.sku.nunique()),
+            "n_weeks": int(cal.wm_yr_wk.nunique()),
+            "sku_weeks": int(s.sku_weeks),
+            "fill_rate": float(s.fill_rate),
+            "avg_inventory_dollars_cost": float(s.avg_inventory_dollars_cost),
+            "stockout_sku_weeks": int(s.stockout_sku_weeks),
+            "meets_service_target": bool(s.fill_rate >= cfg.SERVICE_LEVEL),
+        })
+    chosen = pol.choose_adaptive_buffer(fill_by_buffer, cfg.SERVICE_LEVEL)
+    tune = pd.DataFrame(rows)
+    tune["chosen"] = tune.buffer_weeks == chosen
+    tune["selection_rule"] = (
+        "smallest buffer with calibration fill rate >= SERVICE_LEVEL; "
+        "else highest calibration fill rate; ties go to the smaller buffer"
+    )
+    return chosen, tune
+
+
 def main():
     cfg.OUT_TABLES.mkdir(parents=True, exist_ok=True)
     hold = pd.read_parquet(cfg.PROCESSED / "holdout_forecasts.parquet")
@@ -184,6 +250,9 @@ def main():
     sigma = pd.read_csv(cfg.OUT_TABLES / "forecast_error_sigma.csv")
     prices = _prices(weekly)
     sigma_map = _sigma_map(sigma)
+    cal = calibration_forecasts()
+    chosen_buffer, tune = tune_adaptive_buffer(cal, prices, sigma_map)
+    tune.to_csv(cfg.OUT_TABLES / "dos_adaptive_tune.csv", index=False)
 
     # ----- Default headline run: L=1, service level 95%, DOS cover = 3 -----
     a = simulate_policy(hold, prices, sigma_map, "days_of_supply",
@@ -247,8 +316,35 @@ def main():
     sens = pd.concat(sens_rows, ignore_index=True)
     sens.to_csv(cfg.OUT_TABLES / "sensitivity.csv", index=False)
 
+    # ----- Fair adaptive spreadsheet baseline (cover = L + R + tuned buffer) -----
+    adaptive_rows = []
+    adaptive_weekly = []
+    for L in (1, 2, 3):
+        a2 = simulate_policy(hold, prices, sigma_map, "days_of_supply_adaptive",
+                             lead_time=L, service_level=np.nan, buffer_weeks=chosen_buffer)
+        b_L = simulate_policy(hold, prices, sigma_map, "statistical",
+                              lead_time=L, service_level=cfg.SERVICE_LEVEL)
+        adaptive_weekly.append(a2)
+        cover = pol.adaptive_cover_weeks(L, cfg.REVIEW_PERIOD_WEEKS, chosen_buffer)
+        adaptive_rows.append(summarize(a2).to_frame().T.assign(
+            policy="days_of_supply_adaptive", lead_time_weeks=L, service_level=np.nan,
+            dos_cover_weeks=cover, buffer_weeks=chosen_buffer,
+        ))
+        adaptive_rows.append(summarize(b_L).to_frame().T.assign(
+            policy="statistical", lead_time_weeks=L, service_level=cfg.SERVICE_LEVEL,
+            dos_cover_weeks=np.nan, buffer_weeks=np.nan,
+        ))
+    adaptive = pd.concat(adaptive_rows, ignore_index=True)
+    adaptive.to_csv(cfg.OUT_TABLES / "simulation_adaptive.csv", index=False)
+    pd.concat(adaptive_weekly, ignore_index=True).to_csv(
+        cfg.OUT_TABLES / "simulation_weekly_adaptive.csv", index=False)
+
     pd.set_option("display.float_format", "{:.4f}".format)
-    print("Default run (L=1 week, statistical service level 95%, DOS cover=3 weeks)")
+    print("Adaptive DOS buffer tuned on calibration "
+          f"(not holdout): {chosen_buffer} week(s); "
+          f"cover at L=1 is {pol.adaptive_cover_weeks(1, cfg.REVIEW_PERIOD_WEEKS, chosen_buffer)}")
+    print(tune.to_string(index=False))
+    print("\nDefault run (L=1 week, statistical service level 95%, DOS cover=3 weeks)")
     print(overall.to_string(index=False))
     print("\nBy ABC class:")
     print(by_abc.to_string(index=False))
@@ -260,6 +356,9 @@ def main():
     cols = ["policy", "lead_time_weeks", "service_level", "fill_rate",
             "avg_inventory_dollars_cost", "avg_inventory_units", "lost_sales_units"]
     print(sens[cols].to_string(index=False))
+    print("\nAdaptive spreadsheet vs statistical policy (holdout):")
+    print(adaptive[["policy", "lead_time_weeks", "dos_cover_weeks", "fill_rate",
+                    "avg_inventory_dollars_cost", "stockout_sku_weeks"]].to_string(index=False))
 
 
 if __name__ == "__main__":
